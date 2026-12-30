@@ -1,8 +1,8 @@
 <!--
 Sync Impact Report:
-- Version change: 1.3.0 -> 1.4.0
+- Version change: 1.4.0 -> 1.5.0
 - Modified principles: None
-- Added sections: VIII. Docker Image Lifecycle & Disk Hygiene; Docker Image Cleanup verification standard
+- Added sections: IX. Personal Information & Local Path Hygiene (Zero PII in Artifacts); PII & Local Path Verification standard
 - Removed sections: None
 - Templates requiring updates: ✅ None (.specify/templates/plan-template.md, spec-template.md, tasks-template.md already align dynamically)
 - Follow-up TODOs: None
@@ -43,6 +43,13 @@ All standalone or utility scripts developed to support operations must be placed
 
 **Rationale:** Retaining superseded or dangling Docker images across iterative builds rapidly consumes host disk space and can cause build or runtime failures due to storage exhaustion.
 
+### IX. Personal Information & Local Path Hygiene (Zero PII in Artifacts)
+- **Relative Paths Only in Repository Files:** All Spec Kit artifacts (`specs/`), documentation (`docs/`), checklists, scripts, and tests MUST use project-relative paths and Markdown links (e.g., `../spec.md`, `src/...`) rather than absolute local filesystem paths (`file:///home/...`, `/home/<user>/...`, `/Users/<user>/...`, or `C:\Users\<user>\...`).
+- **Mandatory Spec Kit PII Check & Removal:** Every Spec Kit workflow (`/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze`, `/speckit-implement`, `/speckit-converge`) MUST check all created or modified files—before reporting completion and before committing—for personal usernames, personal email addresses, local home-directory paths, compiled bytecode caches (`__pycache__/`, `*.pyc`), or credentials/API keys, and remove or sanitize any matches immediately.
+- **Sanitized Git Identity:** Repository commits MUST use the approved project/noreply Git author identity rather than personal email addresses.
+
+**Rationale:** Absolute local `file://` links, IDE screenshot paths, compiled `.pyc` artifacts, and personal emails inadvertently expose developer identities and workstation paths in public repositories and git history, requiring costly history rewrites to remediate.
+
 ## Verification & Architecture Standards
 
 - **Database Consistency:** Interaction with the LTV Cone of Uncertainty (`ltv_database.db`) must go exclusively through designated manager scripts in `skills/`. No manual/arbitrary queries that corrupt the LTV schema.
@@ -52,6 +59,7 @@ All standalone or utility scripts developed to support operations must be placed
 - **Single-Path Verification:** Code reviews and CI checks MUST verify that `src/` contains zero `try/except ImportError` guards, zero `*_AVAILABLE` feature-detection flags, and zero secondary fallback algorithms.
 - **Hermetic Test Verification:** Automated test execution MUST pass without requiring outbound internet access or external third-party network services.
 - **Docker Image Cleanup:** Any workflow, script, or agent action that rebuilds a Docker image MUST verify that the new image is built successfully before removing the superseded image version, and confirm disk space is reclaimed.
+- **PII & Local Path Verification:** Every Spec Kit workflow and pre-commit check MUST scan created/modified files for absolute local home paths (`/home/<user>`, `/Users/<user>`, `file:///home/`), personal usernames/emails, secrets/API keys, and tracked `__pycache__`/`*.pyc` files, sanitizing any findings before completion or commit.
 
 ## Governance
 
@@ -59,4 +67,4 @@ This Constitution acts as the primary compass for all AI agents operating within
 All pull requests, implementations, and design specifications must be verified against these principles prior to execution.
 Amendments require clear documentation, rationalized SemVer version bumps (MAJOR for breaking governance redefinitions, MINOR for new principles/sections, PATCH for wording clarifications), and propagation to dependent templates.
 
-**Version**: 1.4.0 | **Ratified**: 2026-07-24 | **Last Amended**: 2026-12-04
+**Version**: 1.5.0 | **Ratified**: 2026-07-24 | **Last Amended**: 2026-12-30
