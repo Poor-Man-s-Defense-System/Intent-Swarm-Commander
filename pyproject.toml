@@ -1,6 +1,6 @@
 [project]
 name = "intent-swarm-commander"
-version = "0.2.0"
+version = "0.3.0"
 description = "SMEAC → Swarm Command translation service with PMA C4ISR integration"
 requires-python = ">=3.12"
 dependencies = [

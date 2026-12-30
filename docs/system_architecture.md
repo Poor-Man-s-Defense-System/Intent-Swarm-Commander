@@ -154,3 +154,16 @@ For in-depth technical analysis and specialized views of the system, refer to:
 * **[Domain-Driven Design (DDD)](domain_driven_design.md)**: Bounded contexts, context maps, domain models, and aggregates.
 * **[System & Entity Overview](service_and_entity_overview.md)**: Detailed catalog of services, database schemas, and entity lifecycles.
 * **[PMDL Integration Analysis](analysis/compatibility_with_pmdl.md)**: Strategic compatibility study with Poor Man's Defense Lakehouse.
+
+
+---
+
+## 6. PMDL v0.3 Hybrid Control/Data Plane Integration
+
+Intent-Swarm-Commander integrates with **Poor Man's Defense Lakehouse (PMDL v0.3.0)** using a **Hybrid Control/Data Plane** architecture:
+
+- **Low-Latency Data Plane (Direct)**: Live edge MQTT telemetry (`pmdl_mosquitto:1883`), Parquet archival & snapshot proxy (`pmdl_minio:9000`), and dynamic threat gating (`pmdl_memgraph:7687`) execute directly over the local `c2-shared-net` bridge for sub-15ms tactical responsiveness.
+- **Governed Control Plane (Orchestrated via Unified C2 Facade)**: ISC's FastAPI backend orchestrates PMDL's control-plane service (`pmdl_api:8000`, exposed on host `:8001`) through a shared single-path async client ([`pmdl_client.py`](../src/uservice/base/pmdl_client.py)) and two `uservice-template` domains:
+  - **Retention & TTL Domain** (`src/uservice/retention/`, `/api/v1/retention/*`, scopes `retention:read` / `retention:write`): Per-dataset and query-data TTL policies, automatic `TIMESTAMP_COLUMN` (`30d`) configuration for `swarm_telemetry`, investigative Retention Holds, two-stage `SOFT_DELETED` grace-period restoration (`409 Conflict` on `PURGED`), dry-run/live cleanup triggers, and immutable cleanup audit history.
+  - **Pipeline Resource Limits Domain** (`src/uservice/pipeline/`, `/api/v1/pipelines/*`, scopes `pipeline:read` / `pipeline:write`): Per-pipeline CPU/memory defaults, per-run overrides (`run -> pipeline -> system` precedence), minimum operational floors (`0.1` CPU / `64m` RAM), administrator hard caps (`reject` or `clamp` overflow policy), and explicit Out-of-Memory (`exit_code: 137`) failure diagnostics.
+- **Transparent Read-Time TTL Enforcement & Strict Fail-Fast**: Analytical AAR queries (`AnalyticsFacade.run_aar`), AI-assisted SMEAC drafting (`SmeacCopilot.generate_draft`), and target lineage lookups (`ThreatFacade.get_target_lineage` / `list_targets`) resolve active TTL cutoffs via `RetentionFacade.resolve_read_cutoff` prior to returning data. Whenever `pmdl_api` is unreachable, ISC fails fast with HTTP `503 Service Unavailable` (`PmdlUnavailableError`) — guaranteeing zero silent fallbacks and zero stale-data exposure (Constitution Principle VII).

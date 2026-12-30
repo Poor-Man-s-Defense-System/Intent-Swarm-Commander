@@ -17,10 +17,14 @@ from fastapi.responses import JSONResponse
 from src.uservice.analytics.api.routes import router as analytics_router
 from src.uservice.analytics.operations.event_compactor import UnifiedEventCompactor
 from src.uservice.analytics.operations.minio_store import MinioStore, MinioUnavailableError
+from src.uservice.base.pmdl_client import PmdlControlPlaneClient, PmdlUnavailableError
 from src.uservice.corridor.api.routes import router as corridor_router
 from src.uservice.corridor.operations.survey_service import ingest_corridor_event
 from src.uservice.database.engine import async_session, init_db
 from src.uservice.hitl.facade.hitl import HitlFacade
+from src.uservice.pipeline.api.routes import router as pipeline_router
+from src.uservice.retention.api.routes import router as retention_router
+from src.uservice.retention.facade.retention import RetentionFacade
 from src.uservice.smeac.api.routes import router as smeac_router
 from src.uservice.hitl.api.routes import router as hitl_router
 from src.uservice.swarm.api.routes import router as swarm_router
@@ -114,6 +118,23 @@ async def lifespan(app: FastAPI):
     app.state.event_compactor = event_compactor
     app.state.telemetry_ingestor = ingestor
 
+    owned_pmdl_client = getattr(app.state, "pmdl_client", None) is None
+    pmdl_client = getattr(app.state, "pmdl_client", None) or PmdlControlPlaneClient()
+    app.state.pmdl_client = pmdl_client
+
+    default_project = os.getenv("DEFAULT_PROJECT_ID", "default-theater")
+    if os.getenv("PMDL_AUTO_INIT_TTL", "1") != "0":
+        try:
+            init_retention = RetentionFacade(
+                session=None,
+                user={"sub": "system-init", "scope": "retention:read retention:write"},
+                pmdl_client=pmdl_client,
+            )
+            await init_retention.ensure_swarm_telemetry_ttl(default_project)
+            logger.info("Verified event-timestamp TTL policy for swarm_telemetry in '%s'", default_project)
+        except PmdlUnavailableError as exc:
+            logger.warning("PMDL control-plane not yet reachable during startup TTL init: %s", exc)
+
     compactor.start()
     event_compactor.start()
     ingestor.start()
@@ -168,12 +189,14 @@ async def lifespan(app: FastAPI):
     await compactor.stop()
     await event_compactor.stop()
     await memgraph_client.close()
+    if owned_pmdl_client:
+        await pmdl_client.close()
     logger.info("Shutting down Intent Swarm Commander.")
 
 
 app = FastAPI(
     title="Intent Swarm Commander",
-    version="0.2.0",
+    version="0.3.0",
     description="SMEAC → Swarm Command translation service",
     lifespan=lifespan,
 )
@@ -205,6 +228,16 @@ app.include_router(telemetry_router, prefix="/api/v1")
 app.include_router(threat_router, prefix="/api/v1")
 app.include_router(analytics_router, prefix="/api/v1")
 app.include_router(corridor_router, prefix="/api/v1")
+app.include_router(retention_router, prefix="/api/v1")
+app.include_router(pipeline_router, prefix="/api/v1")
+
+
+@app.exception_handler(PmdlUnavailableError)
+async def _pmdl_unavailable_handler(request: Request, exc: PmdlUnavailableError) -> JSONResponse:
+    return JSONResponse(
+        status_code=503,
+        content={"error": "pmdl_unavailable", "detail": str(exc)},
+    )
 
 
 @app.exception_handler(MemgraphUnavailableError)

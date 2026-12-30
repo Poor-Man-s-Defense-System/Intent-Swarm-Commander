@@ -1,5 +1,5 @@
-const path = require('path');
 // @ts-check
+const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { LoginPage } = require('./pages/LoginPage');
 const { DashboardPage } = require('./pages/DashboardPage');
@@ -76,7 +76,7 @@ test.describe('Tactical Navigation & Map Visualization: Point A to Point B Swarm
       });
     });
 
-    const SCREENSHOT_DIR = path.resolve(__dirname, '../../test-results/screenshots');
+    const SCREENSHOT_DIR = process.env.E2E_SCREENSHOT_DIR || path.resolve(__dirname, '../../test-results/screenshots');
 
     // ── Step 1: Login to Dashboard ──────────────────────────────────────────
     console.log('>>> [TEST] Starting Step 1: Login');

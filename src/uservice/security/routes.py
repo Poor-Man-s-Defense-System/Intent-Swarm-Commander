@@ -40,6 +40,10 @@ async def login(req: LoginRequest):
         "threat:write",
         "analytics:read",
         "analytics:write",
+        "retention:read",
+        "retention:write",
+        "pipeline:read",
+        "pipeline:write",
     ]
     
     # Issue a token with a 24-hour lifetime for the dashboard

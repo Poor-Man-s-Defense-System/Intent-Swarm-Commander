@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime, timezone
 import json
 import os
 from typing import Any, Awaitable, Callable
@@ -12,6 +13,18 @@ from src.uservice.smeac.models.contract.schemas import (
     SmeacDraftData,
     SmeacDraftRequest,
 )
+
+
+def _parse_iso_dt(value: Any) -> datetime | None:
+    if isinstance(value, datetime):
+        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    if isinstance(value, str) and value.strip():
+        try:
+            dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+            return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+        except ValueError:
+            return None
+    return None
 
 
 class SmeacCopilot:
@@ -30,6 +43,9 @@ class SmeacCopilot:
         threats_data: Any | None = None,
         targets_data: Any | None = None,
         aar_summary: Any | None = None,
+        ttl_enforced: bool = False,
+        ttl_cutoff_ts: datetime | None = None,
+        dataset_hidden: bool = False,
         llm_synthesizer: Callable[..., Awaitable[dict[str, str]]] | None = None,
     ) -> tuple[SmeacDraftData, dict[str, Any]]:
         """Assemble grounded non-executing SMEAC draft via live Gemini synthesis."""
@@ -40,6 +56,10 @@ class SmeacCopilot:
         threats_desc: list[str] = []
         targets_desc: list[str] = []
         aar_desc = "No recent telemetry summary available."
+
+        if dataset_hidden:
+            targets_data = None
+            aar_summary = None
 
         # 1. Ground draft in Threat & Target context provided by ThreatFacade
         if threats_data is not None:
@@ -59,6 +79,11 @@ class SmeacCopilot:
             items = getattr(targets_data, "items", targets_data)
             if isinstance(items, list):
                 for tgt in items[:5]:
+                    if ttl_cutoff_ts is not None:
+                        seen_raw = tgt.get("last_seen") if isinstance(tgt, dict) else getattr(tgt, "last_seen", None)
+                        seen_dt = _parse_iso_dt(seen_raw)
+                        if seen_dt is not None and seen_dt < ttl_cutoff_ts:
+                            continue
                     if isinstance(tgt, dict):
                         tgt_id = str(tgt["target_id"])
                         c_class = str(tgt["canonical_class"])
@@ -135,7 +160,11 @@ class SmeacCopilot:
             source_citations=citations,
             threat_warning_summary=threat_warnings,
         )
-        return draft, {"copilot_engine": "gemini_rag"}
+        return draft, {
+            "copilot_engine": "gemini_rag",
+            "ttl_enforced": ttl_enforced,
+            "ttl_cutoff_ts": ttl_cutoff_ts.isoformat() if ttl_cutoff_ts else None,
+        }
 
     async def _synthesize_with_llm(
         self,

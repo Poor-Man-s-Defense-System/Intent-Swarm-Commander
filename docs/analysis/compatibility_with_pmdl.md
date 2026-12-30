@@ -1,10 +1,10 @@
 # Architectural Integration & Deep Analysis: Intent-Swarm-Commander & Poor Man's Defense Lakehouse
 
 **Document ID:** `DOC-ANALYSIS-ISC-PMDL-001`  
-**Date:** October 2026  
-**Status:** Approved for Design Integration  
+**Date:** December 2026 *(Reconciled for PMDL v0.3.0)*  
+**Status:** Integrated Baseline & v0.3.0 Feature Expansion (`005`–`014`)  
 **Target Repository:** `Intent-Swarm-Commander` (v0.2.0)  
-**Partner Repository:** `Poor Man's Defense Lakehouse` (`Poor-Man-s-Artemis.IA`) (v0.2.0)  
+**Partner Repository:** `Poor Man's Defense Lakehouse` (`Poor-Man-s-Artemis.IA`) (v0.3.0)  
 
 ---
 
@@ -14,15 +14,16 @@
 
 **Poor Man's Defense Lakehouse (PMDL)** is an ultra-lean, sovereign big data lakehouse and AI infostructure inspired by the French Ministry of Armed Forces' ARTEMIS.IA program. Engineered to run completely on a single commodity Linux VM (16–32 GB RAM, CPU-only) with **zero JVM overhead**, PMDL provides high-throughput MQTT telemetry ingestion (Eclipse Mosquitto), columnar Parquet object storage (MinIO), sub-second vectorized SQL analytics (DuckDB), in-memory graph knowledge discovery (Memgraph), and autonomous multi-agent reasoning (Google ADK 2.0 / Gemini).
 
-### The Strategic Value Proposition
-Currently, **Intent-Swarm-Commander** operates with ephemeral in-memory state for drone telemetry, a polling-based HTTP interface for edge drones, static JSON configuration for restricted airspaces, and no capability for long-term telemetry retention or historical fleet analytics.
+### The Strategic Value Proposition (Reconciled Baseline + v0.3.0 Capabilities)
+Across specs `005`–`013`, **Intent-Swarm-Commander** completed the foundational C4ISR integration with **Poor Man's Defense Lakehouse**: push-based MQTT telemetry streaming (`pmdl_mosquitto`), crash-resilient edge SQLite spooling, near-real-time Parquet compaction into MinIO (`pmdl_minio`), sub-second DuckDB After-Action Review (AAR) replay with Ed25519-signed audit bundles, dynamic Memgraph threat gating (`pmdl_memgraph`), YOLO-E target entity correlation, and read-only AI-assisted SMEAC drafting.
 
-Integrating **Poor Man's Defense Lakehouse** into **Intent-Swarm-Commander** transforms ISC from a local drone flight dispatcher into a full-scale **C4ISR (Command, Control, Communications, Computers, Intelligence, Surveillance, and Reconnaissance)** platform. This integration unlocks:
-1. **High-Throughput Swarm Telemetry Ingestion**: Scalable MQTT ingestion bus handling hundreds of simultaneous UAV telemetry streams without HTTP polling bottlenecks.
-2. **Columnar Lakehouse & After-Action Review (AAR)**: Persistent Parquet storage on MinIO with sub-second DuckDB SQL queries over historical flight paths, battery degradation, and mission logs.
-3. **Dynamic Battlefield Knowledge Graph**: Memgraph-powered tactical situational awareness, replacing static geofence files with dynamic threat envelopes (SAMs, radars, jammer ranges, and OSINT targets).
-4. **Sensor Fusion & Target Identification Lineage**: Logging and cross-referencing YOLO-E edge computer vision detections with adversary intelligence entities.
-5. **Intelligence-Driven SMEAC Drafting**: Autonomous agentic reasoning leveraging DuckDB and Memgraph tools to answer complex commander queries and draft SMEAC orders automatically.
+With **PMDL v0.2.0** (`009-dataset-ttl-cleanup`) and **PMDL v0.3.0** (`010-pipeline-resource-limits`), integrating PMDL's control-plane service (`pmdl_api`) via ISC's Hybrid Control/Data Plane adds two critical operational governance pillars:
+1. **High-Throughput Swarm Telemetry Ingestion (Implemented)**: Scalable MQTT ingestion bus handling hundreds of simultaneous UAV telemetry streams without HTTP polling bottlenecks.
+2. **Columnar Lakehouse & After-Action Review (Implemented)**: Persistent Parquet storage on MinIO with sub-second DuckDB SQL queries, Mission Replay UI, and signed audit bundles.
+3. **Dynamic Battlefield Knowledge Graph (Implemented)**: Memgraph-powered tactical situational awareness with active threat envelopes and HITL override provenance.
+4. **Sensor Fusion & Target Identification Lineage (Implemented)**: YOLO-E edge computer vision detections archived with MinIO snapshots and correlated into tracked tactical entities.
+5. **Dataset & Query Data TTL Retention Governance (PMDL v0.2.0 — Spec `014`)**: Per-dataset TTL policies (auto-configured `30d` `TIMESTAMP_COLUMN` rolling pruning for `swarm_telemetry`), query artifact TTLs with source-aware cache invalidation, transparent read-time TTL enforcement across AAR/SMEAC/lineage with strict fail-fast `503`, investigative Retention Holds, two-stage `SOFT_DELETED` grace-period recovery, reference-counted Memgraph pruning, `:LineageTombstone` provenance, and immutable cleanup audit history.
+6. **Resource-Bounded Tactical Data Pipelines & OOM Observability (PMDL v0.3.0 — Spec `014`)**: Per-pipeline CPU/memory defaults and per-run overrides (`run -> pipeline -> system`), administrator hard maximum caps (`4.0` CPU / `4g` RAM default, `reject` or `clamp` overflow policy), minimum operational floors (`0.1` CPU / `64m` RAM), and explicit Out-of-Memory (`exit_code: 137`) diagnostics so analytical pipelines never starve flight-critical C2 services.
 
 ---
 
@@ -32,7 +33,7 @@ Both systems were built following identical software engineering principles from
 
 ### 2.1 Component Comparison
 
-| Functional Tier | Intent-Swarm-Commander (Current) | Poor Man's Defense Lakehouse (PMDL) | Synergy & Target Integrated State |
+| Functional Tier | Historical ISC Baseline (Pre-005) | Poor Man's Defense Lakehouse (PMDL v0.3.0) | Implemented Integrated State (ISC v0.2.0 + PMDL v0.3.0) |
 | :--- | :--- | :--- | :--- |
 | **Telemetry Ingress** | Ephemeral HTTP polling (`GET :8090/telemetry`) | Eclipse Mosquitto MQTT (`:1883`, C-native, 1,000+ evt/s) | **MQTT Telemetry Bus**: Edge drones stream MAVLink telemetry directly to Mosquitto. |
 | **Long-Term Storage** | PostgreSQL 15 (transactional tables only) | MinIO (S3-compatible, partitioned Parquet) | **S3 Lakehouse**: Mission history and high-frequency sensor readings stored in Parquet objects. |
@@ -41,7 +42,9 @@ Both systems were built following identical software engineering principles from
 | **Orchestration** | Temporal Server (`:7233`) | Temporal Server (`:7233`) + Ephemeral Docker Runner | **Unified Workflow Engine**: Shared or federated Temporal orchestrator for orders and data pipelines. |
 | **Multi-Agent AI** | Pydantic-AI (SMEAC Parser & Critic) | Google ADK 2.0 (`DynamicAgentLoop` with 6 dynamic DB tools) | **Dynamic Tool Loop**: Agents can inspect live telemetry and knowledge graphs to suggest SMEAC orders. |
 | **Edge Compute** | Raspberry Pi 5 (FastAPI, YOLO-E, MAVSDK, PX4) | MQTT client publishers (`paho-mqtt`) | **Edge Telemetry Publisher**: Pi 5 publishes state and YOLO detections directly to the message bus. |
-| **Access Control & Proxy** | Custom JWT Middleware & Proxy | Traefik v3 + Project Membership RBAC | **Unified Tactical Gateway**: Authenticated ingress and reverse proxy across all services. |
+| **Access Control & Proxy** | OAuth 2.1 JWT Middleware & Unified C2 Proxy | Traefik v3 + Project Membership RBAC | **Unified Tactical Gateway**: ISC backend acts as single C2 facade with `retention:*` and `pipeline:*` scopes. |
+| **Data Lifecycle & Retention** | Unbounded Parquet/snapshot retention (pre-014) | PMDL v0.2.0 Retention Domain (`ttl`, `hold`, `restore`, `cleanup`) | **Governed TTL & Auto-Cleanup**: Auto-configured `30d` event-timestamp pruning on `swarm_telemetry`, read-time TTL enforcement, holds, soft-delete recovery, and audit trails. |
+| **Pipeline Compute Governance** | Unbounded ad-hoc scripts (pre-014) | PMDL v0.3.0 Pipeline Resource Limits (`reject`/`clamp`, OOM `137`) | **Resource-Bounded Pipelines**: Per-pipeline/per-run CPU & RAM caps protecting flight-critical C2 services on single-host edge VMs. |
 
 ---
 
@@ -102,8 +105,8 @@ graph TD
 
 ### 4.1 High-Frequency Swarm Telemetry Ingestion (MQTT Bus)
 
-#### Current State in ISC
-In `src/edge/api/server.py`, drone telemetry (latitude, longitude, altitude, battery percentage, heading) is maintained in a local Python dictionary `_telemetry_state` and exposed via `GET /telemetry`. The dashboard or backend must periodically poll each drone over HTTP. In a swarm of 20 to 100 drones operating over lossy tactical radios, polling creates severe latency, bandwidth saturation, and connection dropouts.
+#### Historical Pre-Integration State in ISC (Pre-005)
+Prior to spec `005`, `src/edge/api/server.py` maintained drone telemetry in a local Python dictionary `_telemetry_state` and exposed `GET /telemetry` for polling. In a swarm of 20 to 100 drones operating over lossy tactical radios, polling created latency, bandwidth saturation, and connection dropouts.
 
 #### Integrated Blueprint with PMDL
 Replace edge HTTP polling with push-based MQTT streaming over PMDL's **Eclipse Mosquitto** broker:
@@ -140,8 +143,8 @@ Replace edge HTTP polling with push-based MQTT streaming over PMDL's **Eclipse M
 
 ### 4.2 Edge Computer Vision Sensor Fusion & Target Intelligence
 
-#### Current State in ISC
-In `src/edge/vision/inference.py`, the `YoloEInference` engine processes camera frames on the Raspberry Pi 5 to detect target classes (e.g. `vehicle`, `person`, `tank`). Detections are consumed locally by `FlightController` for tracking, but are not persisted or correlated with battlefield command intelligence.
+#### Historical Pre-Integration State in ISC (Pre-005)
+Prior to spec `005`, `src/edge/vision/inference.py` consumed YOLO-E detections locally in `FlightController` without persistent archival or command intelligence correlation.
 
 #### Integrated Blueprint with PMDL
 1. **Detection Stream to MQTT**:
@@ -196,13 +199,8 @@ This enables the ISC Tactical Dashboard to render instant post-flight analytics,
 
 ### 4.4 Dynamic Battlefield Knowledge Graph & Threat-Aware Safety Critic
 
-#### Current State in ISC
-In `src/uservice/swarm/operations/swarm_agents.py`, the `GuardianCriticAgent` enforces safety rules using a static JSON file:
-```python
-# src/uservice/swarm/operations/swarm_agents.py
-config_path = os.path.join(base_dir, "config", "restricted_zones.json")
-```
-This static approach cannot handle dynamic battlefield conditions: mobile enemy air defense units (SAMs), active radar detection domes, changing friendly artillery corridors, or civilian gathering zones.
+#### Historical Pre-Integration State in ISC (Pre-005)
+Prior to spec `005`, `GuardianCriticAgent` enforced safety rules using a static JSON file (`config/restricted_zones.json`), which could not handle dynamic battlefield conditions such as mobile SAM units, active radar domes, or changing artillery corridors. In the integrated baseline (`005`–`014`), threat gating queries live `ThreatZone` nodes in Memgraph (`src/uservice/threat/facade/threat.py`).
 
 #### Integrated Blueprint with Memgraph
 PMDL provides **Memgraph** with high-speed Cypher graph queries and geospatial index support.
@@ -247,6 +245,20 @@ A commander on the ISC Tactical Dashboard can prompt the assistant:
 2. **Step 2 (Lakehouse Query)**: The agent runs DuckDB SQL over the latest telemetry to identify UAVs in the fleet currently sitting at $\ge 80\%$ battery.
 3. **Step 3 (Plan Synthesis)**: The agent constructs a draft SMEAC order with a deconflicted flight path around the radar domes.
 4. **Step 4 (HITL Approval Gate)**: The drafted order is submitted directly to ISC's HITL approval screen for human confirmation before launch.
+
+### 4.6 Dataset & Query Data TTL Retention Governance (PMDL v0.2.0)
+
+ISC integrates PMDL v0.2.0's retention domain via `/api/v1/retention/*` (`RetentionFacade`) and the Tactical Dashboard **PMDL Retention & TTL Governance** panel:
+1. **Swarm Telemetry Event-Timestamp Auto-Configuration**: On theater initialization, `swarm_telemetry` (`BRONZE`) is automatically configured with `granularity="TIMESTAMP_COLUMN"`, `timestamp_column="timestamp"`, `ttl_expression="30d"`, and `grace_period_expression="24h"`. Non-time-series datasets (`tactical_snapshots`, mission artifacts) inherit whole-dataset `INGESTION_AGE` tier defaults.
+2. **Transparent Read-Time TTL Enforcement & Strict Fail-Fast**: `AnalyticsFacade.run_aar`, `SmeacCopilot.generate_draft`, and `ThreatFacade.get_target_lineage` / `list_targets` call `RetentionFacade.resolve_read_cutoff(project_id)` before returning data. Expired or `SOFT_DELETED` datasets return zero rows immediately; `TIMESTAMP_COLUMN` datasets clamp `from_ts` to `now_utc - effective_ttl_seconds`. If `pmdl_api` is unreachable, ISC returns HTTP `503 Service Unavailable` (`PmdlUnavailableError`) — never serving unverified or stale data.
+3. **Investigative Holds, Soft-Delete Recovery & Audit**: Authorized commanders (`retention:write`) can place/release dataset or theater-wide Retention Holds, restore `SOFT_DELETED` datasets within the grace period (`409 Conflict` once permanently `PURGED`), run dry-run previews (`retention:read`), trigger live multi-store cleanups (preserving `:LineageTombstone` provenance and reference-counted Memgraph entities), and inspect immutable `CleanupAuditRecord` history.
+
+### 4.7 Resource-Bounded Tactical Data Pipelines & OOM Observability (PMDL v0.3.0)
+
+ISC integrates PMDL v0.3.0's pipeline resource governance via `/api/v1/pipelines/*` (`PipelineFacade`) and the Tactical Dashboard **PMDL Pipelines & Resource Limits** panel:
+1. **Hierarchical Resource Resolution**: Operators configure optional per-pipeline defaults (`default_cpu_limit`, `default_memory_limit`) and optional per-run overrides (`cpu_limit`, `memory_limit`), resolved independently per resource via `per-run request -> pipeline default -> system default` (`2.0` CPU / `2g` RAM).
+2. **Minimum Floors & Administrator Hard Caps**: ISC validates minimum operational floors (`>= 0.1` CPU cores, `>= 64m` RAM) upfront while PMDL enforces host hard caps (`4.0` CPU / `4g` RAM default) using the configured `DOCKER_RUNNER_RESOURCE_OVERFLOW_POLICY` (`reject` → HTTP `400`, or `clamp` → executes at cap with `resource_clamped: true`).
+3. **Explicit OOM Diagnostics**: When a pipeline container exceeds its enforced memory limit (`exit_code: 137`), ISC hydrates `oom_killed: true` and `oom_diagnostic` citing the applied memory limit and highlights an OOM alert banner in the Tactical Dashboard.
 
 ---
 
@@ -310,14 +322,15 @@ Evaluating the integration of **Poor Man's Defense Lakehouse** into **Intent-Swa
 
 ### 5.3 Comparative Decision Matrix
 
-| Dimension | Standalone ISC (Current MVP) | Integrated ISC + Poor Man's Defense Lakehouse |
+| Dimension | Historical Standalone ISC (Pre-005 MVP) | Integrated ISC v0.2.0 + PMDL v0.3.0 |
 | :--- | :--- | :--- |
-| **Telemetry Scalability** | Low (HTTP polling breaks at > 5 drones) | **Very High** (MQTT handles 1,000+ evt/s, 100+ drones) |
-| **Data Retention** | Ephemeral (in-memory state, lost on restart) | **Permanent** (Columnar Parquet Lakehouse in MinIO) |
-| **After-Action Analytics**| None (basic Postgres queries only) | **Instant Vectorized SQL** (DuckDB direct Parquet queries) |
-| **Airspace Safety Model** | Static JSON (`restricted_zones.json`) | **Dynamic Threat Graph** (Memgraph openCypher spatial queries) |
-| **Edge Vision Detections**| Discarded after local tracking | **Persisted & Correlated** (MinIO snapshots + KDG entity linking) |
-| **Operational Planning** | Manual text entry of SMEAC orders | **AI-Assisted** (DynamicAgentLoop synthesizes drafted orders) |
+| **Telemetry Scalability** | Low (HTTP polling broke at > 5 drones) | **Very High** (MQTT handles 1,000+ evt/s, 100+ drones) |
+| **Data Retention** | Ephemeral (in-memory state, lost on restart) | **Governed TTL Lakehouse** (MinIO Parquet + PMDL v0.2.0 TTL, holds, soft-delete recovery & auto-cleanup) |
+| **After-Action Analytics**| None (basic Postgres queries only) | **Instant Vectorized SQL & Replay** (DuckDB + Replay UI + Ed25519 audit bundles + read-time TTL) |
+| **Airspace Safety Model** | Historical static JSON (`restricted_zones.json`) | **Dynamic Threat Graph** (Memgraph openCypher spatial queries + HITL override provenance) |
+| **Edge Vision Detections**| Discarded after local tracking | **Persisted & Correlated** (MinIO snapshots + target lineage with TTL filtering) |
+| **Operational Planning** | Manual text entry of SMEAC orders | **AI-Assisted** (Read-only SMEAC Copilot grounded in TTL-filtered AAR & Memgraph) |
+| **Pipeline Compute Governance** | Unbounded ad-hoc scripts | **Bounded Resource Caps** (PMDL v0.3.0 per-pipeline/per-run CPU & RAM limits + OOM `137` diagnostics) |
 | **Idle Memory Footprint**| Low (~1.5 GB RAM) | **Medium (~3.5–4.5 GB RAM, zero JVM)** |
 | **Container Count** | 6 containers | 13 containers |
 | **Air-Gap Readiness** | High (fully local) | Medium (requires local LLM fallback for AI queries) |

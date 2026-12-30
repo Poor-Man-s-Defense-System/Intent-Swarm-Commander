@@ -19,6 +19,8 @@ _DIRECT_PREFIXES = (
     "/api/v1/analytics",
     "/api/v1/targets",
     "/api/v1/smeac/draft",
+    "/api/v1/retention",
+    "/api/v1/pipelines",
 )
 _DIRECT_SWARM_SEGMENTS = frozenset({"orders", "hitl", "telemetry", "audit", "corridor-surveys"})
 

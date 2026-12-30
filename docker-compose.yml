@@ -74,6 +74,72 @@ services:
     volumes:
       - memgraph_data:/var/lib/memgraph
 
+  pmdl_postgres:
+    image: postgres:16-alpine
+    container_name: pmdl_postgres
+    networks:
+      - c2-shared-net
+    ports:
+      - "5433:5432"
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      - POSTGRES_USER=${PMDL_POSTGRES_USER:-artemis}
+      - POSTGRES_PASSWORD=${PMDL_POSTGRES_PASSWORD:-artemis_pass}
+      - POSTGRES_DB=${PMDL_POSTGRES_DB:-artemis_db}
+    volumes:
+      - pmdl_pgdata:/var/lib/postgresql/data
+
+  pmdl_redis:
+    image: redis:7-alpine
+    container_name: pmdl_redis
+    networks:
+      - c2-shared-net
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+    mem_limit: 256m
+    volumes:
+      - pmdl_redis_data:/data
+
+  pmdl_api:
+    image: ${PMDL_API_IMAGE:-pmdl-platform:0.3.0}
+    container_name: pmdl_api
+    networks:
+      - c2-shared-net
+    ports:
+      - "8001:8000"
+    restart: unless-stopped
+    mem_limit: 1536m
+    environment:
+      - DATABASE_URL=${PMDL_DATABASE_URL:-postgresql+asyncpg://artemis:artemis_pass@pmdl_postgres:5432/artemis_db}
+      - REDIS_URL=${PMDL_REDIS_URL:-redis://pmdl_redis:6379/0}
+      - MINIO_ENDPOINT=${MINIO_ENDPOINT:-http://minio:9000}
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-minioadmin}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:-minioadmin}
+      - MEMGRAPH_HOST=memgraph
+      - MEMGRAPH_PORT=7687
+      - MQTT_BROKER_HOST=mosquitto
+      - MQTT_BROKER_PORT=1883
+      - TEMPORAL_HOST=temporal:7233
+      - DOCKER_RUNNER_DEFAULT_CPU=${DOCKER_RUNNER_DEFAULT_CPU:-2.0}
+      - DOCKER_RUNNER_DEFAULT_MEMORY=${DOCKER_RUNNER_DEFAULT_MEMORY:-2g}
+      - DOCKER_RUNNER_MAX_CPU=${DOCKER_RUNNER_MAX_CPU:-4.0}
+      - DOCKER_RUNNER_MAX_MEMORY=${DOCKER_RUNNER_MAX_MEMORY:-4g}
+      - DOCKER_RUNNER_RESOURCE_OVERFLOW_POLICY=${DOCKER_RUNNER_RESOURCE_OVERFLOW_POLICY:-reject}
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    depends_on:
+      - pmdl_postgres
+      - pmdl_redis
+      - minio
+      - memgraph
+      - mosquitto
+      - temporal
+
   backend:
     build:
       context: .
@@ -111,13 +177,23 @@ services:
       - AAR_EXPORT_MAX_BYTES=${AAR_EXPORT_MAX_BYTES:-104857600}
       - AAR_EXPORT_MAX_SNAPSHOTS=${AAR_EXPORT_MAX_SNAPSHOTS:-500}
       - EVENT_COMPACTOR_INTERVAL_S=${EVENT_COMPACTOR_INTERVAL_S:-10}
+      - PMDL_API_URL=${PMDL_API_URL:-http://pmdl_api:8000}
+      - PMDL_API_TOKEN=${PMDL_API_TOKEN:-}
+      - ISC_TELEMETRY_DEFAULT_TTL=${ISC_TELEMETRY_DEFAULT_TTL:-30d}
     command: uvicorn src.uservice.main:app --host 0.0.0.0 --port 8000
     depends_on:
-      - postgres
-      - temporal
-      - mosquitto
-      - minio
-      - memgraph
+      postgres:
+        condition: service_started
+      temporal:
+        condition: service_started
+      mosquitto:
+        condition: service_started
+      minio:
+        condition: service_started
+      memgraph:
+        condition: service_started
+      pmdl_api:
+        condition: service_healthy
 
   dashboard:
     build:
@@ -223,3 +299,5 @@ volumes:
   mosquitto_data:
   minio_data:
   memgraph_data:
+  pmdl_pgdata:
+  pmdl_redis_data:

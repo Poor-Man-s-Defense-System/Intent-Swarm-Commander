@@ -171,6 +171,7 @@ async def export_aar_audit_bundle(
         minio_store=getattr(request.app.state, "minio_store", None),
         graph_client=getattr(request.app.state, "memgraph_client", None),
         event_compactor=getattr(request.app.state, "event_compactor", None),
+        pmdl_client=getattr(request.app.state, "pmdl_client", None),
     )
     try:
         exported = await facade.export_mission_bundle(body)
@@ -220,6 +221,7 @@ async def get_aar_report(
         minio_store=getattr(request.app.state, "minio_store", None),
         graph_client=getattr(request.app.state, "memgraph_client", None),
         event_compactor=getattr(request.app.state, "event_compactor", None),
+        pmdl_client=getattr(request.app.state, "pmdl_client", None),
     )
     try:
         validated = AarQueryRequest(
@@ -262,6 +264,7 @@ async def get_aar_report(
             "window_start_ts": data.window_start_ts.isoformat() if data.window_start_ts else None,
             "window_end_ts": data.window_end_ts.isoformat() if data.window_end_ts else None,
             "archival_stalled": arch_status.stalled,
+            **facade.last_ttl_meta,
         },
     )
 
@@ -280,6 +283,7 @@ async def post_aar_report(
         minio_store=getattr(request.app.state, "minio_store", None),
         graph_client=getattr(request.app.state, "memgraph_client", None),
         event_compactor=getattr(request.app.state, "event_compactor", None),
+        pmdl_client=getattr(request.app.state, "pmdl_client", None),
     )
     try:
         data = await facade.run_aar(
@@ -309,5 +313,6 @@ async def post_aar_report(
             "window_start_ts": data.window_start_ts.isoformat() if data.window_start_ts else None,
             "window_end_ts": data.window_end_ts.isoformat() if data.window_end_ts else None,
             "archival_stalled": arch_status.stalled,
+            **facade.last_ttl_meta,
         },
     )
