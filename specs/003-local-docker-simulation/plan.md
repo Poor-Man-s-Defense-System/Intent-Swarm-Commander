@@ -1,6 +1,6 @@
 # Implementation Plan: Local Docker Compose Simulation
 
-**Branch**: `003-local-docker-simulation` | **Date**: 2026-07-27 | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/003-local-docker-simulation/spec.md)
+**Branch**: `003-local-docker-simulation` | **Date**: 2026-07-27 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `/specs/003-local-docker-simulation/spec.md`
 

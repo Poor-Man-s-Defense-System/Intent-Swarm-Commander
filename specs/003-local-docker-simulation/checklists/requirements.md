@@ -2,7 +2,7 @@
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-07-27
-**Feature**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/003-local-docker-simulation/spec.md)
+**Feature**: [spec.md](../spec.md)
 
 ## Content Quality
 

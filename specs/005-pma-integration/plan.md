@@ -1,6 +1,6 @@
 # Implementation Plan: Poor-Man's Artemis.IA (PMA) C4ISR Integration
 
-**Branch**: `005-pma-integration` | **Date**: 2026-11-14 | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/005-pma-integration/spec.md)
+**Branch**: `005-pma-integration` | **Date**: 2026-11-14 | **Spec**: [spec.md](spec.md)
 **Input**: Feature specification from `/specs/005-pma-integration/spec.md`
 
 ---

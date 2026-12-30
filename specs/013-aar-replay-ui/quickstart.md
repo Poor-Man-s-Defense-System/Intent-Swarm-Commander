@@ -1,13 +1,13 @@
 # Quickstart Validation Guide: After-Action Review & Mission Replay UI
 
-**Feature**: `013-aar-replay-ui` | **Date**: `2026-11-25` | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/013-aar-replay-ui/spec.md)
+**Feature**: `013-aar-replay-ui` | **Date**: `2026-11-25` | **Spec**: [spec.md](spec.md)
 
 ## Prerequisites
 
 1. **Python & Playwright Environment**: Python 3.12+ virtual environment (`.venv`) synchronized via `uv sync` and Playwright installed (`npx playwright --version`).
 2. **Design References**:
-   - Schemas & outbox state transitions: [data-model.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/013-aar-replay-ui/data-model.md)
-   - API, Export, Offline CLI & UI contracts: [aar-replay-contract.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/013-aar-replay-ui/contracts/aar-replay-contract.md)
+   - Schemas & outbox state transitions: [data-model.md](data-model.md)
+   - API, Export, Offline CLI & UI contracts: [aar-replay-contract.md](contracts/aar-replay-contract.md)
 
 ---
 

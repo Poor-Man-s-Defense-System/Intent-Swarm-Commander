@@ -1,6 +1,6 @@
 # Implementation Plan: Gradual Corridor Path Discovery and Adaptive Survey
 
-**Branch**: `012-corridor-path-discovery` | **Date**: `2026-11-19` | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/012-corridor-path-discovery/spec.md)
+**Branch**: `012-corridor-path-discovery` | **Date**: `2026-11-19` | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `/specs/012-corridor-path-discovery/spec.md`
 

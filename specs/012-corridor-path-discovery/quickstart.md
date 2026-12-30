@@ -1,14 +1,14 @@
 # Quickstart Validation Guide: Gradual Corridor Path Discovery and Adaptive Survey
 
-**Feature**: `012-corridor-path-discovery` | **Date**: `2026-11-19` | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/012-corridor-path-discovery/spec.md)
+**Feature**: `012-corridor-path-discovery` | **Date**: `2026-11-19` | **Spec**: [spec.md](spec.md)
 
 ## Prerequisites
 
 1. **Python & Node Tooling**: Python 3.12+ virtual environment (`.venv`) synchronized via `uv sync` and Playwright installed (`npx playwright --version`).
 2. **Environment Configuration**: `.env` configured with `GEMINI_API_KEY`, `COMMANDER_PASSPHRASE`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, and database/broker settings matching `docker-compose.yml`.
 3. **Reference Documentation**:
-   - Entity schemas & state transitions: [data-model.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/012-corridor-path-discovery/data-model.md)
-   - API, Edge, MQTT & Virtual-Cam contracts: [corridor-survey-contract.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/012-corridor-path-discovery/contracts/corridor-survey-contract.md)
+   - Entity schemas & state transitions: [data-model.md](data-model.md)
+   - API, Edge, MQTT & Virtual-Cam contracts: [corridor-survey-contract.md](contracts/corridor-survey-contract.md)
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning  
 **Created**: 2026-11-14  
-**Feature**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/005-pma-integration/spec.md)
+**Feature**: [spec.md](../spec.md)
 
 ## Content Quality
 

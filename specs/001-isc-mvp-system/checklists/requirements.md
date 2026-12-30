@@ -2,7 +2,7 @@
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-07-24
-**Feature**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/001-isc-mvp-system/spec.md)
+**Feature**: [spec.md](../spec.md)
 
 ## Content Quality
 

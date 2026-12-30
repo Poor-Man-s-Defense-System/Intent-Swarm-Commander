@@ -1,6 +1,6 @@
 # Intent-Swarm-Commander: System Architecture
 
-![Intent-Swarm-Commander Architecture](file:///home/remi/Projects/Intent-Swarm-Commander/docs/images/swarm_architecture.jpg)
+![Intent-Swarm-Commander Architecture](images/swarm_architecture.jpg)
 
 ## 1. Executive Summary & Vision
 
@@ -56,13 +56,13 @@ graph TD
 ```
 
 ### Pipeline Stages
-1. **Commander GUI & Elicitation API**: The human operator inputs tactical SMEAC parameters into the Leaflet.js tactical dashboard ([`main.js`](file:///home/remi/Projects/Intent-Swarm-Commander/src/dashboard/js/main.js)).
-2. **Multi-Agent Reasoning Core**: The Pydantic-AI agent collective ([`smeac_agents.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/operations/smeac_agents.py)) decomposes intent into coarse-grained operators with GeoJSON target geometries.
-3. **MCP Auth Gateway**: The inbound execution request is intercepted by [`auth_gateway_middleware`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/security/middleware.py), validating OAuth 2.1 Bearer tokens and JIT ephemeral credentials ([`jit.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/security/jit.py)).
+1. **Commander GUI & Elicitation API**: The human operator inputs tactical SMEAC parameters into the Leaflet.js tactical dashboard ([`main.js`](../src/dashboard/js/main.js)).
+2. **Multi-Agent Reasoning Core**: The Pydantic-AI agent collective ([`smeac_agents.py`](../src/uservice/smeac/operations/smeac_agents.py)) decomposes intent into coarse-grained operators with GeoJSON target geometries.
+3. **MCP Auth Gateway**: The inbound execution request is intercepted by [`auth_gateway_middleware`](../src/uservice/security/middleware.py), validating OAuth 2.1 Bearer tokens and JIT ephemeral credentials ([`jit.py`](../src/uservice/security/jit.py)).
 4. **MCP Tool Execution Gateway**: Enforces Role-Based Access Control (RBAC) and tool scopes (e.g. `smeac:create`, `hitl:decide`, `swarm:execute`).
-5. **Safety Verification Layer (Guardian Critic)**: Deterministic constraint checking ([`safety_activity.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/operations/safety_activity.py)) validates altitude ceilings, prohibited airspace/geofences, and swarm density against SORA 2.5 safety envelopes.
-6. **HITL Confirmation Gateway**: High-impact missions (`strike`, `abort`, ROE overrides) trigger an asynchronous approval workflow ([`hitl.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/hitl/facade/hitl.py)) presenting a modal on the commander console.
-7. **Swarm Pool & Tactical Edge**: Approved commands are dispatched to edge drone nodes ([`server.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/edge/api/server.py)), driving MAVSDK flight controllers, YOLO-E computer vision, and PX4 Autopilots.
+5. **Safety Verification Layer (Guardian Critic)**: Deterministic constraint checking ([`safety_activity.py`](../src/uservice/smeac/operations/safety_activity.py)) validates altitude ceilings, prohibited airspace/geofences, and swarm density against SORA 2.5 safety envelopes.
+6. **HITL Confirmation Gateway**: High-impact missions (`strike`, `abort`, ROE overrides) trigger an asynchronous approval workflow ([`hitl.py`](../src/uservice/hitl/facade/hitl.py)) presenting a modal on the commander console.
+7. **Swarm Pool & Tactical Edge**: Approved commands are dispatched to edge drone nodes ([`server.py`](../src/edge/api/server.py)), driving MAVSDK flight controllers, YOLO-E computer vision, and PX4 Autopilots.
 
 ---
 
@@ -110,25 +110,25 @@ graph TD
 ```
 
 ### Tier 1: Top Tier — Commander Dashboard & HITL Interface
-* **Tactical Web UI ([`index.html`](file:///home/remi/Projects/Intent-Swarm-Commander/src/dashboard/index.html))**: Modern dark-theme mission interface rendered at `:8080`, powered by Leaflet.js for tactical GIS mapping.
-* **SMEAC Intent Ingestion Panel ([`main.js`](file:///home/remi/Projects/Intent-Swarm-Commander/src/dashboard/js/main.js))**: Form inputs for entering Situation, Mission, Execution, Admin/Logistics, and Command/Signal.
-* **HITL Approval Modal ([`hitl.js`](file:///home/remi/Projects/Intent-Swarm-Commander/src/dashboard/js/hitl.js))**: Prominent modal interrupting high-impact actions with real-time countdown timers.
-* **Agent Identity & Scope Indicators ([`auth_indicator.js`](file:///home/remi/Projects/Intent-Swarm-Commander/src/dashboard/js/auth_indicator.js))**: Live badge display of JIT token lifespan and active permissions.
+* **Tactical Web UI ([`index.html`](../src/dashboard/index.html))**: Modern dark-theme mission interface rendered at `:8080`, powered by Leaflet.js for tactical GIS mapping.
+* **SMEAC Intent Ingestion Panel ([`main.js`](../src/dashboard/js/main.js))**: Form inputs for entering Situation, Mission, Execution, Admin/Logistics, and Command/Signal.
+* **HITL Approval Modal ([`hitl.js`](../src/dashboard/js/hitl.js))**: Prominent modal interrupting high-impact actions with real-time countdown timers.
+* **Agent Identity & Scope Indicators ([`auth_indicator.js`](../src/dashboard/js/auth_indicator.js))**: Live badge display of JIT token lifespan and active permissions.
 
 ### Tier 2: Middle Tier — Mission Orchestration Engine
-* **FastAPI Application ([`main.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/main.py))**: Clean architecture uService providing RESTful endpoints, CORS negotiation, and security proxying.
-* **Temporal Workflow Engine ([`process.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/operations/process.py))**: Durable distributed workflow state machine (`:7233`) orchestrating parsing, safety validation, HITL signals, and command dispatch.
+* **FastAPI Application ([`main.py`](../src/uservice/main.py))**: Clean architecture uService providing RESTful endpoints, CORS negotiation, and security proxying.
+* **Temporal Workflow Engine ([`process.py`](../src/uservice/smeac/operations/process.py))**: Durable distributed workflow state machine (`:7233`) orchestrating parsing, safety validation, HITL signals, and command dispatch.
 * **Pydantic-AI Multi-Agent Collective**:
-  * **Planner Agent ([`smeac_agents.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/operations/smeac_agents.py))**: Deconstructs raw text orders into structured `SwarmCommandDTO` objects.
-  * **Guardian Critic Agent ([`swarm_agents.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/swarm/operations/swarm_agents.py))**: Enforces rules of engagement, geofence boundaries, and altitude constraints.
-* **State Store ([`engine.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/database/engine.py))**: PostgreSQL 15 database storing SMEAC orders, swarm instances, commands, and audit logs.
-* **MCP Gateway & JIT Security ([`middleware.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/security/middleware.py), [`jit.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/security/jit.py))**: Fail-closed token validation and dynamic ephemeral credential manager.
+  * **Planner Agent ([`smeac_agents.py`](../src/uservice/smeac/operations/smeac_agents.py))**: Deconstructs raw text orders into structured `SwarmCommandDTO` objects.
+  * **Guardian Critic Agent ([`swarm_agents.py`](../src/uservice/swarm/operations/swarm_agents.py))**: Enforces rules of engagement, geofence boundaries, and altitude constraints.
+* **State Store ([`engine.py`](../src/uservice/database/engine.py))**: PostgreSQL 15 database storing SMEAC orders, swarm instances, commands, and audit logs.
+* **MCP Gateway & JIT Security ([`middleware.py`](../src/uservice/security/middleware.py), [`jit.py`](../src/uservice/security/jit.py))**: Fail-closed token validation and dynamic ephemeral credential manager.
 
 ### Tier 3: Bottom Tier — Tactical Edge Nodes & Autonomous Drone Swarms
-* **Edge Compute Node ([`server.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/edge/api/server.py))**: Lightweight edge server (`:8090`) running on physical Raspberry Pi 5 hardware or local containers.
-* **Onboard Computer Vision ([`inference.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/edge/vision/inference.py), [`camera.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/edge/vision/camera.py))**: Real-time object recognition using YOLO-E and OpenCV.
-* **Flight Controller Bridge ([`flight_controller.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/edge/navigation/flight_controller.py))**: Async MAVSDK controller communicating with PX4 Autopilot over MAVLink.
-* **Simulation & Physics Container ([`Dockerfile.drone_sim`](file:///home/remi/Projects/Intent-Swarm-Commander/Dockerfile.drone_sim))**: Headless or GUI Gazebo Harmonic 3D simulation with ROS 2 Humble and Micro XRCE-DDS bridge.
+* **Edge Compute Node ([`server.py`](../src/edge/api/server.py))**: Lightweight edge server (`:8090`) running on physical Raspberry Pi 5 hardware or local containers.
+* **Onboard Computer Vision ([`inference.py`](../src/edge/vision/inference.py), [`camera.py`](../src/edge/vision/camera.py))**: Real-time object recognition using YOLO-E and OpenCV.
+* **Flight Controller Bridge ([`flight_controller.py`](../src/edge/navigation/flight_controller.py))**: Async MAVSDK controller communicating with PX4 Autopilot over MAVLink.
+* **Simulation & Physics Container ([`Dockerfile.drone_sim`](../Dockerfile.drone_sim))**: Headless or GUI Gazebo Harmonic 3D simulation with ROS 2 Humble and Micro XRCE-DDS bridge.
 
 ---
 
@@ -149,8 +149,21 @@ graph TD
 ## 5. Architectural Documentation Roadmap
 
 For in-depth technical analysis and specialized views of the system, refer to:
-* **[Data Flows & Sequence Diagrams](file:///home/remi/Projects/Intent-Swarm-Commander/docs/data_flows.md)**: Step-by-step transaction flows for orders, HITL gates, and edge telemetry.
-* **[Deployment Architecture](file:///home/remi/Projects/Intent-Swarm-Commander/docs/deployment.md)**: Hardware topology, container configuration, ports, and edge runtime specs.
-* **[Domain-Driven Design (DDD)](file:///home/remi/Projects/Intent-Swarm-Commander/docs/domain_driven_design.md)**: Bounded contexts, context maps, domain models, and aggregates.
-* **[System & Entity Overview](file:///home/remi/Projects/Intent-Swarm-Commander/docs/service_and_entity_overview.md)**: Detailed catalog of services, database schemas, and entity lifecycles.
-* **[PMDL Integration Analysis](file:///home/remi/Projects/Intent-Swarm-Commander/docs/analysis/compatibility_with_pmdl.md)**: Strategic compatibility study with Poor Man's Defense Lakehouse.
+* **[Data Flows & Sequence Diagrams](data_flows.md)**: Step-by-step transaction flows for orders, HITL gates, and edge telemetry.
+* **[Deployment Architecture](deployment.md)**: Hardware topology, container configuration, ports, and edge runtime specs.
+* **[Domain-Driven Design (DDD)](domain_driven_design.md)**: Bounded contexts, context maps, domain models, and aggregates.
+* **[System & Entity Overview](service_and_entity_overview.md)**: Detailed catalog of services, database schemas, and entity lifecycles.
+* **[PMDL Integration Analysis](analysis/compatibility_with_pmdl.md)**: Strategic compatibility study with Poor Man's Defense Lakehouse.
+
+
+---
+
+## 6. PMDL v0.3 Hybrid Control/Data Plane Integration
+
+Intent-Swarm-Commander integrates with **Poor Man's Defense Lakehouse (PMDL v0.3.0)** using a **Hybrid Control/Data Plane** architecture:
+
+- **Low-Latency Data Plane (Direct)**: Live edge MQTT telemetry (`pmdl_mosquitto:1883`), Parquet archival & snapshot proxy (`pmdl_minio:9000`), and dynamic threat gating (`pmdl_memgraph:7687`) execute directly over the local `c2-shared-net` bridge for sub-15ms tactical responsiveness.
+- **Governed Control Plane (Orchestrated via Unified C2 Facade)**: ISC's FastAPI backend orchestrates PMDL's control-plane service (`pmdl_api:8000`, exposed on host `:8001`) through a shared single-path async client ([`pmdl_client.py`](../src/uservice/base/pmdl_client.py)) and two `uservice-template` domains:
+  - **Retention & TTL Domain** (`src/uservice/retention/`, `/api/v1/retention/*`, scopes `retention:read` / `retention:write`): Per-dataset and query-data TTL policies, automatic `TIMESTAMP_COLUMN` (`30d`) configuration for `swarm_telemetry`, investigative Retention Holds, two-stage `SOFT_DELETED` grace-period restoration (`409 Conflict` on `PURGED`), dry-run/live cleanup triggers, and immutable cleanup audit history.
+  - **Pipeline Resource Limits Domain** (`src/uservice/pipeline/`, `/api/v1/pipelines/*`, scopes `pipeline:read` / `pipeline:write`): Per-pipeline CPU/memory defaults, per-run overrides (`run -> pipeline -> system` precedence), minimum operational floors (`0.1` CPU / `64m` RAM), administrator hard caps (`reject` or `clamp` overflow policy), and explicit Out-of-Memory (`exit_code: 137`) failure diagnostics.
+- **Transparent Read-Time TTL Enforcement & Strict Fail-Fast**: Analytical AAR queries (`AnalyticsFacade.run_aar`), AI-assisted SMEAC drafting (`SmeacCopilot.generate_draft`), and target lineage lookups (`ThreatFacade.get_target_lineage` / `list_targets`) resolve active TTL cutoffs via `RetentionFacade.resolve_read_cutoff` prior to returning data. Whenever `pmdl_api` is unreachable, ISC fails fast with HTTP `503 Service Unavailable` (`PmdlUnavailableError`) — guaranteeing zero silent fallbacks and zero stale-data exposure (Constitution Principle VII).

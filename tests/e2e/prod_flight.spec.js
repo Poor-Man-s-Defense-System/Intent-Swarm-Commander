@@ -10,7 +10,7 @@ const { VALID_COMMANDER } = require('./fixtures/credentials');
 
 const SCREENSHOT_DIR =
   process.env.E2E_SCREENSHOT_DIR ||
-  '/home/remi/.gemini/antigravity/brain/90c79937-29f7-4eda-8263-b3f41aab8025/screenshots';
+  path.resolve(__dirname, '../../test-results/screenshots');
 
 /**
  * Compute great-circle distance in meters between two WGS84 coordinates.

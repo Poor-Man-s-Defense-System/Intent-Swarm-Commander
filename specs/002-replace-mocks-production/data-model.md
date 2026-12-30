@@ -1,6 +1,6 @@
 # Data Model: Replace Mocks, Stubs & Hardcodes
 
-**Feature**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/002-replace-mocks-production/spec.md)
+**Feature**: [spec.md](spec.md)
 **Date**: 2026-07-27
 
 ## Overview
@@ -13,7 +13,7 @@ This feature does not introduce new entity types — all required ORM models alr
 
 ### SwarmInstance
 
-**ORM**: [instance.py](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/swarm/models/storage/instance.py)
+**ORM**: [instance.py](../../src/uservice/swarm/models/storage/instance.py)
 
 | Field | Type | Notes |
 |-------|------|-------|
@@ -39,7 +39,7 @@ provisioning → failed
 
 ### SmeacOrder
 
-**ORM**: [smeac.py](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/models/storage/smeac.py)
+**ORM**: [smeac.py](../../src/uservice/smeac/models/storage/smeac.py)
 
 | Field | Type | Notes |
 |-------|------|-------|
@@ -68,7 +68,7 @@ draft → submitted → parsing → translated → verified → pending_hitl →
 
 ### HitlDecision
 
-**ORM**: [decision.py](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/hitl/models/storage/decision.py)
+**ORM**: [decision.py](../../src/uservice/hitl/models/storage/decision.py)
 
 | Field | Type | Notes |
 |-------|------|-------|

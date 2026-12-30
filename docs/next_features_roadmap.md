@@ -53,4 +53,4 @@ flowchart LR
 
 **Suggested sequencing:** 1 → 2 → 3 (safety spine), in parallel 4 and 7; then 5 → 8; probes 6, 9, 10 after the first node is reached. Deferred research (no feature yet): onboard LLM negotiation, VLA track, mesh relay behaviour, heterogeneous UGV fleet.
 
-> Cone updates were applied with [update_cone_2026_11.py](file:///home/remi/Projects/Intent-Swarm-Commander/scripts/update_cone_2026_11.py) through the standard skill scripts.
+> Cone updates were applied with [update_cone_2026_11.py](../scripts/update_cone_2026_11.py) through the standard skill scripts.

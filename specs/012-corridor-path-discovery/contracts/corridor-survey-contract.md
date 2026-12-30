@@ -1,6 +1,6 @@
 # Interface Contracts: Gradual Corridor Path Discovery and Adaptive Survey
 
-**Feature**: `012-corridor-path-discovery` | **Date**: `2026-11-19` | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/012-corridor-path-discovery/spec.md)
+**Feature**: `012-corridor-path-discovery` | **Date**: `2026-11-19` | **Spec**: [spec.md](../spec.md)
 
 ## 1. SMEAC Order Intake Contract (`src/uservice/smeac/`)
 
@@ -140,7 +140,7 @@ Includes `"active_corridor_survey"` summary block whenever a corridor survey con
 **Topic**: `telemetry/projects/{project_id}/swarms/{swarm_id}/{drone_id}/alert`  
 **QoS**: `1` (live-first publish with SQLite WAL `EdgeSpool` DDIL durability)
 
-Every corridor survey event uses canonical `SwarmTelemetryEvent` (`metric_type: "alert"`, `schema_version: "1.0"`) with `extra.command_source` set to `"edge_corridor_survey"` (or `"operator_corridor_override"`), leaving `is_edge_autonomous_alert()` dedicated exclusively to Feature 011 obstacle avoidance. Telemetry `flight_status` follows the canonical 1-to-1 `f"survey_{phase}"` mapping (plus `"survey_staging_hold"` for held staging drones) defined in [data-model.md Section 5.1](file:///home/remi/Projects/Intent-Swarm-Commander/specs/012-corridor-path-discovery/data-model.md#L192).
+Every corridor survey event uses canonical `SwarmTelemetryEvent` (`metric_type: "alert"`, `schema_version: "1.0"`) with `extra.command_source` set to `"edge_corridor_survey"` (or `"operator_corridor_override"`), leaving `is_edge_autonomous_alert()` dedicated exclusively to Feature 011 obstacle avoidance. Telemetry `flight_status` follows the canonical 1-to-1 `f"survey_{phase}"` mapping (plus `"survey_staging_hold"` for held staging drones) defined in [data-model.md Section 5.1](../data-model.md#L192).
 
 ### 3.1 `corridor_snapshot` (Emitted for **Every** Captured Snapshot — `FR-020`)
 ```json
@@ -222,7 +222,7 @@ Every corridor survey event uses canonical `SwarmTelemetryEvent` (`metric_type: 
 ```
 
 ### 3.3 `corridor_phase` (Emitted on Every Survey State Transition & Staging Hold)
-Carried inside `SwarmTelemetryEvent.extra` (with outer `flight_status` set to `f"survey_{to_phase}"` or `"survey_staging_hold"` per [data-model.md Section 5.1](file:///home/remi/Projects/Intent-Swarm-Commander/specs/012-corridor-path-discovery/data-model.md#L192)):
+Carried inside `SwarmTelemetryEvent.extra` (with outer `flight_status` set to `f"survey_{to_phase}"` or `"survey_staging_hold"` per [data-model.md Section 5.1](../data-model.md#L192)):
 ```json
 {
   "command_source": "edge_corridor_survey",
@@ -243,7 +243,7 @@ Carried inside `SwarmTelemetryEvent.extra` (with outer `flight_status` set to `f
 ```
 
 ### 3.4 `corridor_report` (Emitted upon Completion or Early Termination — `SC-006`)
-Carried inside `SwarmTelemetryEvent.extra` when the survey finishes or terminates early (`completion_reason` matches [data-model.md Section 2.1](file:///home/remi/Projects/Intent-Swarm-Commander/specs/012-corridor-path-discovery/data-model.md#L53)):
+Carried inside `SwarmTelemetryEvent.extra` when the survey finishes or terminates early (`completion_reason` matches [data-model.md Section 2.1](../data-model.md#L53)):
 ```json
 {
   "command_source": "edge_corridor_survey",

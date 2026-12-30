@@ -78,7 +78,7 @@ async function generatePdf() {
   const imageMap = {};
   if (swarmArchBase64) {
     imageMap['./images/swarm_architecture.jpg'] = swarmArchBase64;
-    imageMap['file:///home/remi/Projects/Intent-Swarm-Commander/docs/images/swarm_architecture.jpg'] = swarmArchBase64;
+    imageMap['images/swarm_architecture.jpg'] = swarmArchBase64;
   }
 
   const allDiagrams = [];

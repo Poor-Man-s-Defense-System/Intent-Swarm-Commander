@@ -127,7 +127,7 @@ graph TD
 ```
 
 ### Relationship Design Patterns
-1. **Shared Kernel (`Identity & Governance` <-> All Contexts)**: The security models ([`jwt.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/security/jwt.py), [`jit.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/security/jit.py)) and user identity context are shared across all API routes via [`auth_gateway_middleware`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/security/middleware.py).
+1. **Shared Kernel (`Identity & Governance` <-> All Contexts)**: The security models ([`jwt.py`](../src/uservice/security/jwt.py), [`jit.py`](../src/uservice/security/jit.py)) and user identity context are shared across all API routes via [`auth_gateway_middleware`](../src/uservice/security/middleware.py).
 2. **Customer / Supplier (`Mission Command` <-> `Safety & Verification`)**: Mission Command submits proposed `SwarmCommandDTO` objects to Guardian Critic. Guardian Critic acts as upstream supplier, validating them against airspace models.
 3. **Partnership (`Mission Command` <-> `HITL Context`)**: When high-impact commands arise, the Temporal workflow pauses and awaits a bidirectional signal (`hitl_decision`) from the commander.
 4. **Anti-Corruption Layer (ACL) (`Safety & HITL` -> `Swarm Execution`)**: The edge swarm never consumes raw commander text. Commands must be translated, cryptographically signed, verified by the ACL, and converted into concrete `TargetAssignment` or MAVSDK waypoint lists before execution.
@@ -249,8 +249,8 @@ src/uservice/<bounded_context>/
 
 ### Architectural Principles:
 1. **Contract vs. Storage Separation**: API contracts (`contract/schemas.py`) are strictly decoupled from database persistence models (`storage/*.py`). Changes to the database schema never leak to external clients.
-2. **Facade as Isolation Boundary**: API route handlers never query SQLAlchemy ORM models or Temporal clients directly; they invoke domain facades (e.g. [`SmeacFacade`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/facade/smeac.py), [`HitlFacade`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/hitl/facade/hitl.py), [`SwarmFacade`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/swarm/facade/swarm.py)).
-3. **Database Base Mixins**: All ORM models inherit from shared enterprise mixins ([`base.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/database/base.py)):
+2. **Facade as Isolation Boundary**: API route handlers never query SQLAlchemy ORM models or Temporal clients directly; they invoke domain facades (e.g. [`SmeacFacade`](../src/uservice/smeac/facade/smeac.py), [`HitlFacade`](../src/uservice/hitl/facade/hitl.py), [`SwarmFacade`](../src/uservice/swarm/facade/swarm.py)).
+3. **Database Base Mixins**: All ORM models inherit from shared enterprise mixins ([`base.py`](../src/uservice/database/base.py)):
    - `UUIDPrimaryKeyMixin`: Universal UUID v4 primary keys.
    - `TimestampMixin`: Automatic UTC `created_at` and `updated_at` tracking.
    - `PermissionMixin`: Multi-tenant ownership and access controls.

@@ -1,6 +1,6 @@
 # Data Model: Gradual Corridor Path Discovery and Adaptive Survey
 
-**Feature**: `012-corridor-path-discovery` | **Date**: `2026-11-19` | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/012-corridor-path-discovery/spec.md)
+**Feature**: `012-corridor-path-discovery` | **Date**: `2026-11-19` | **Spec**: [spec.md](spec.md)
 
 ## 1. SMEAC Order Extension (`src/uservice/smeac/`)
 

@@ -1,6 +1,6 @@
 # Phase 0 Research & Architectural Decisions: After-Action Review & Mission Replay UI
 
-**Feature**: `013-aar-replay-ui` | **Date**: `2026-11-25` | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/013-aar-replay-ui/spec.md)
+**Feature**: `013-aar-replay-ui` | **Date**: `2026-11-25` | **Spec**: [spec.md](spec.md)
 
 All unknowns from the specification and technical context are resolved below. Zero `NEEDS CLARIFICATION` items remain.
 

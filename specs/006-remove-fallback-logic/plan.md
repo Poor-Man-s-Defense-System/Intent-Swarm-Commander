@@ -1,7 +1,7 @@
 # Implementation Plan: Enforce Single-Path Success Logic & Remove Fallbacks
 
-**Branch**: `006-remove-fallback-logic` | **Date**: 2026-11-15 | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/006-remove-fallback-logic/spec.md)  
-**Input**: Feature specification from `/home/remi/Projects/Intent-Swarm-Commander/specs/006-remove-fallback-logic/spec.md`
+**Branch**: `006-remove-fallback-logic` | **Date**: 2026-11-15 | **Spec**: [spec.md](spec.md)  
+**Input**: Feature specification from `specs/006-remove-fallback-logic/spec.md`
 
 ---
 

@@ -1,6 +1,6 @@
 # Implementation Plan: Intent Swarm Commander — MVP System
 
-**Branch**: `001-isc-mvp-system` | **Date**: 2026-07-24 | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/001-isc-mvp-system/spec.md)
+**Branch**: `001-isc-mvp-system` | **Date**: 2026-07-24 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/001-isc-mvp-system/spec.md`
 

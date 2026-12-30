@@ -4,7 +4,7 @@
 
 ### What Exists Today
 
-[PermissionMixin](file:///home/remi/Projects/uservice_template/uservice/operation/models/storage/mixin.py#L6-L9) is a 4-line SQLAlchemy mixin:
+[PermissionMixin](uservice_template/uservice/operation/models/storage/mixin.py#L6-L9) is a 4-line SQLAlchemy mixin:
 
 ```python
 class PermissionMixin:
@@ -13,7 +13,7 @@ class PermissionMixin:
     view_grants: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
 ```
 
-It is used by [OperationInfo](file:///home/remi/Projects/uservice_template/uservice/operation/models/storage/base.py#L10) and consumed in [Operation.create_operation](file:///home/remi/Projects/uservice_template/uservice/operation/facade/operation.py#L81-L100):
+It is used by [OperationInfo](uservice_template/uservice/operation/models/storage/base.py#L10) and consumed in [Operation.create_operation](uservice_template/uservice/operation/facade/operation.py#L81-L100):
 
 ```python
 new_operation = operation_storage.OperationInfo(
@@ -48,7 +48,7 @@ The mixin captures a reasonable *intent* — co-locating ownership and access gr
 | **C1** | **No enforcement layer** | The mixin stores permission *data* but nothing reads or enforces it. There is no `check_permission()`, no query filter, no middleware. Any facade can `.get()` any resource regardless of grants. The data is write-only decoration. |
 | **C2** | **JSON columns are unqueryable** | `edit_grants` and `view_grants` are `JSON` columns containing flat lists of UUID strings. Filtering ("give me all operations I can view") requires database-specific JSON operators (`jsonb @>` in Postgres, nothing portable in SQLite). This kills performance at scale and makes indexing impossible. |
 | **C3** | **No type safety** | `Mapped[list]` is untyped — it accepts any JSON-serializable value. There's no validation that the list contains valid UUIDs, nor that they reference existing users. |
-| **C4** | **Grants not exposed in contract** | [OperationInfo contract](file:///home/remi/Projects/uservice_template/uservice/operation/models/contract/base.py#L16-L26) only exposes `owner: UUID` — `edit_grants` and `view_grants` are never surfaced to API consumers, making them invisible and unmanageable. |
+| **C4** | **Grants not exposed in contract** | [OperationInfo contract](uservice_template/uservice/operation/models/contract/base.py#L16-L26) only exposes `owner: UUID` — `edit_grants` and `view_grants` are never surfaced to API consumers, making them invisible and unmanageable. |
 
 #### 🟡 Design Issues
 
@@ -370,7 +370,7 @@ class PermissionService:
 
 ### 2.3 DomainFacade Integration
 
-#### [MODIFY] [base.py](file:///home/remi/Projects/uservice_template/uservice/base/facade/base.py)
+#### [MODIFY] [base.py](uservice_template/uservice/base/facade/base.py)
 
 Add a `permissions` property so every domain facade gets access enforcement for free.
 
@@ -404,7 +404,7 @@ Add a `permissions` property so every domain facade gets access enforcement for 
 
 ### 2.4 Facade Usage (Before → After)
 
-#### [MODIFY] [operation.py](file:///home/remi/Projects/uservice_template/uservice/operation/facade/operation.py)
+#### [MODIFY] [operation.py](uservice_template/uservice/operation/facade/operation.py)
 
 ```diff
  async def create_operation(self, ...):
@@ -455,7 +455,7 @@ This refactor touches the DB schema. Proposed migration approach:
 | **3** | Data migration: copy `owner` → `owner_id`, explode `view_grants`/`edit_grants` JSON into `resource_permissions` rows | Medium — needs careful testing |
 | **4** | Drop `owner`, `edit_grants`, `view_grants` columns | Medium — breaking if anything still reads them |
 | **5** | Rename `owner_id` to be non-nullable | Low |
-| **6** | Delete [mixin.py](file:///home/remi/Projects/uservice_template/uservice/operation/models/storage/mixin.py) | Low |
+| **6** | Delete [mixin.py](uservice_template/uservice/operation/models/storage/mixin.py) | Low |
 
 > [!IMPORTANT]
 > Steps 3-4 should be a single release behind a feature flag or at minimum a coordinated deploy.
@@ -465,7 +465,7 @@ This refactor touches the DB schema. Proposed migration approach:
 
 ### 2.6 Contract Model Updates
 
-#### [MODIFY] [base.py](file:///home/remi/Projects/uservice_template/uservice/operation/models/contract/base.py)
+#### [MODIFY] [base.py](uservice_template/uservice/operation/models/contract/base.py)
 
 ```diff
  class OperationInfo(base.BaseModel):

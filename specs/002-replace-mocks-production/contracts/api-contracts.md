@@ -1,6 +1,6 @@
 # API Contracts: Replace Mocks, Stubs & Hardcodes
 
-**Feature**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/002-replace-mocks-production/spec.md)
+**Feature**: [spec.md](../spec.md)
 **Date**: 2026-07-27
 
 ## Overview

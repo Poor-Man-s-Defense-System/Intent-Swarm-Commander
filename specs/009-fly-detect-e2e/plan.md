@@ -1,6 +1,6 @@
 # Implementation Plan: Fly-and-Detect E2E with Virtual Video Stream
 
-**Branch**: `009-fly-detect-e2e` | **Date**: 2026-11-17 | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/009-fly-detect-e2e/spec.md)  
+**Branch**: `009-fly-detect-e2e` | **Date**: 2026-11-17 | **Spec**: [spec.md](spec.md)  
 **Input**: Feature specification from `/specs/009-fly-detect-e2e/spec.md`
 
 ## Summary

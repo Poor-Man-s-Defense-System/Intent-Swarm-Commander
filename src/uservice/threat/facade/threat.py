@@ -13,6 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.uservice.base.errors import ResourceDoesNotExist
 from src.uservice.base.facade.base import DomainFacade
+from src.uservice.base.pmdl_client import PmdlControlPlaneClient
+from src.uservice.retention.facade.retention import RetentionFacade
 from src.uservice.security.jwt import verify_scope
 from src.uservice.threat.models.contract.schemas import (
     RouteThreatEvaluation,
@@ -108,9 +110,11 @@ class ThreatFacade(DomainFacade):
         session: AsyncSession | None,
         user: dict[str, Any],
         graph_client: MemgraphClient | None = None,
+        pmdl_client: PmdlControlPlaneClient | None = None,
     ) -> None:
         super().__init__(session=session, user=user)  # type: ignore[arg-type]
         self.graph_client = graph_client or get_default_graph_client()
+        self.pmdl_client = pmdl_client
 
     @classmethod
     async def create(
@@ -118,8 +122,14 @@ class ThreatFacade(DomainFacade):
         session: AsyncSession | None,
         user: dict[str, Any],
         graph_client: MemgraphClient | None = None,
+        pmdl_client: PmdlControlPlaneClient | None = None,
     ) -> "ThreatFacade":
-        return cls(session=session, user=user, graph_client=graph_client)
+        return cls(
+            session=session,
+            user=user,
+            graph_client=graph_client,
+            pmdl_client=pmdl_client,
+        )
 
     async def create_threat(self, body: ThreatZoneCreateRequest) -> ThreatZoneResponse:
         """Create an active persistent ThreatZone in Memgraph (no automatic TTL)."""
@@ -327,6 +337,18 @@ class ThreatFacade(DomainFacade):
             return
         raise PermissionError(f"Insufficient scope; requires one of {allowed}")
 
+    @staticmethod
+    def _parse_obs_ts(value: Any) -> datetime | None:
+        if isinstance(value, datetime):
+            return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+        if isinstance(value, str) and value.strip():
+            try:
+                dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+                return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+            except ValueError:
+                return None
+        return None
+
     async def list_targets(
         self,
         project_id: str = "default-theater",
@@ -335,13 +357,28 @@ class ThreatFacade(DomainFacade):
     ) -> TargetListData:
         """List correlated TargetEntity summaries scoped to a tactical theater."""
         self._require_any_scope("analytics:read", "threat:read")
+        ttl_cutoff_ts: datetime | None = None
+        if self.pmdl_client is not None:
+            retention_facade = RetentionFacade(
+                session=self.session, user=self.user, pmdl_client=self.pmdl_client
+            )
+            is_hidden, ttl_cutoff_ts, _state = await retention_facade.resolve_read_cutoff(project_id)
+            if is_hidden:
+                return TargetListData(project_id=project_id, items=[])
+
         correlator = TargetCorrelator(graph_client=self.graph_client)
         raw_items = await correlator.list_targets(
             project_id=project_id,
             target_class=target_class,
             status=status,
         )
-        items = [TargetEntitySummary(**row) for row in raw_items]
+        items: list[TargetEntitySummary] = []
+        for row in raw_items:
+            if ttl_cutoff_ts is not None:
+                last_seen = self._parse_obs_ts(row.get("last_seen"))
+                if last_seen is not None and last_seen < ttl_cutoff_ts:
+                    continue
+            items.append(TargetEntitySummary(**row))
         return TargetListData(project_id=project_id, items=items)
 
     async def get_target_lineage(
@@ -351,9 +388,27 @@ class ThreatFacade(DomainFacade):
     ) -> TargetLineageResponse:
         """Fetch ordered DetectionEvent lineage for a TargetEntity."""
         self._require_any_scope("analytics:read", "threat:read")
+        is_hidden = False
+        ttl_cutoff_ts: datetime | None = None
+        if self.pmdl_client is not None:
+            retention_facade = RetentionFacade(
+                session=self.session, user=self.user, pmdl_client=self.pmdl_client
+            )
+            is_hidden, ttl_cutoff_ts, _state = await retention_facade.resolve_read_cutoff(project_id)
+
         correlator = TargetCorrelator(graph_client=self.graph_client)
         raw = await correlator.get_target_lineage(project_id=project_id, target_id=target_id)
-        observations = [TargetObservationItem(**obs) for obs in raw.pop("observations", [])]
+        raw_obs = raw.pop("observations", [])
+        if is_hidden:
+            observations: list[TargetObservationItem] = []
+        else:
+            observations = []
+            for obs in raw_obs:
+                if ttl_cutoff_ts is not None:
+                    obs_ts = self._parse_obs_ts(obs.get("observed_at") or obs.get("timestamp"))
+                    if obs_ts is not None and obs_ts < ttl_cutoff_ts:
+                        continue
+                observations.append(TargetObservationItem(**obs))
         return TargetLineageResponse(**raw, observations=observations)
 
     async def get_detection_snapshot_info(

@@ -11,7 +11,7 @@ const VIRTUAL_CAM_BASE = process.env.VIRTUAL_CAM_URL || 'http://localhost:8091';
 const EDGE_BASE = process.env.EDGE_URL || 'http://localhost:8090';
 const SCREENSHOT_DIR =
   process.env.E2E_SCREENSHOT_DIR ||
-  '/home/remi/.gemini/antigravity/brain/90c79937-29f7-4eda-8263-b3f41aab8025/screenshots';
+  path.resolve(__dirname, '../../test-results/screenshots');
 
 /**
  * @param {string} droneId

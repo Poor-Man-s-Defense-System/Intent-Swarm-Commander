@@ -2,7 +2,7 @@
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning  
 **Created**: 2026-11-17  
-**Feature**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/009-fly-detect-e2e/spec.md)
+**Feature**: [spec.md](../spec.md)
 
 ## Content Quality
 

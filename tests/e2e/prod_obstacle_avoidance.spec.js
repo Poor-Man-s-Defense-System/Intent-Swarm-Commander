@@ -11,7 +11,7 @@ const { VALID_COMMANDER } = require('./fixtures/credentials');
 
 const SCREENSHOT_DIR =
   process.env.E2E_SCREENSHOT_DIR ||
-  '/home/remi/.gemini/antigravity/brain/84a88afb-dd60-4675-a0c1-af8057e9022d/screenshots';
+  path.resolve(__dirname, '../../test-results/screenshots');
 
 const VIRTUAL_CAM_FEED_URL = process.env.VIRTUAL_CAM_FEED_URL || 'http://localhost:8091/feed';
 const OBSTACLE_VIDEO_PATH =

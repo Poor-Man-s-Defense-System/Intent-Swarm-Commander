@@ -81,11 +81,11 @@ sequenceDiagram
 ```
 
 ### Detailed Steps:
-1. **Payload Submission**: The commander inputs mission parameters into [`main.js`](file:///home/remi/Projects/Intent-Swarm-Commander/src/dashboard/js/main.js). The frontend bundles this into a [`SmeacOrderCreateRequest`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/models/contract/schemas.py).
-2. **Authentication Gate**: [`auth_gateway_middleware`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/security/middleware.py) intercepts the request, decoding the JWT and verifying the `smeac:create` permission.
-3. **Initial Persistence**: [`SmeacFacade`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/facade/smeac.py) creates an initial record in the `smeac_orders` table with status `submitted`.
-4. **Workflow Execution**: The durable workflow [`ProcessSmeacWorkflow`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/operations/process.py) is triggered via the Temporal client.
-5. **Agent Inference**: The workflow launches `parse_smeac_activity`, which invokes the [`SmeacParserAgent`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/operations/smeac_agents.py). The LLM decomposes the intent into formal parameters:
+1. **Payload Submission**: The commander inputs mission parameters into [`main.js`](../src/dashboard/js/main.js). The frontend bundles this into a [`SmeacOrderCreateRequest`](../src/uservice/smeac/models/contract/schemas.py).
+2. **Authentication Gate**: [`auth_gateway_middleware`](../src/uservice/security/middleware.py) intercepts the request, decoding the JWT and verifying the `smeac:create` permission.
+3. **Initial Persistence**: [`SmeacFacade`](../src/uservice/smeac/facade/smeac.py) creates an initial record in the `smeac_orders` table with status `submitted`.
+4. **Workflow Execution**: The durable workflow [`ProcessSmeacWorkflow`](../src/uservice/smeac/operations/process.py) is triggered via the Temporal client.
+5. **Agent Inference**: The workflow launches `parse_smeac_activity`, which invokes the [`SmeacParserAgent`](../src/uservice/smeac/operations/smeac_agents.py). The LLM decomposes the intent into formal parameters:
    - `mission_type`: recon, patrol, strike, transport, escort, or abort.
    - `formation_type`: line, wedge, diamond, spread, or stack.
    - `target_area`: Valid GeoJSON (LineString for patrols/transits, Polygon for surveillance zones).
@@ -129,7 +129,7 @@ sequenceDiagram
 ### Constraint Checking Specifications:
 * **Altitude Ceiling Enforcement**: Evaluated against standard civilian/military joint airspace regulations (maximum 120 meters Above Ground Level).
 * **Battery Endurance Limits**: Operational durations exceeding 3,600 seconds trigger a `DURATION_EXCEEDED` violation to preserve mandatory return-to-launch (RTL) battery reserves.
-* **Geofence Deconfliction**: GeoJSON coordinates are checked against restricted airspace zones loaded from [`config/restricted_zones.json`](file:///home/remi/Projects/Intent-Swarm-Commander/config/restricted_zones.json).
+* **Geofence Deconfliction**: GeoJSON coordinates are checked against restricted airspace zones loaded from [`config/restricted_zones.json`](../config/restricted_zones.json).
 * **Swarm Density Bounds**: Enforces maximum simultaneous unit allocations per target grid to eliminate mid-air collision hazards.
 
 ---

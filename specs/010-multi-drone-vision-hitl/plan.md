@@ -1,6 +1,6 @@
 # Implementation Plan: Multi-Drone Vision Streams, Web GUI Snapshots & Detection HITL
 
-**Branch**: `010-multi-drone-vision-hitl` | **Date**: 2026-11-17 | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/010-multi-drone-vision-hitl/spec.md)  
+**Branch**: `010-multi-drone-vision-hitl` | **Date**: 2026-11-17 | **Spec**: [spec.md](spec.md)  
 **Input**: Feature specification from `/specs/010-multi-drone-vision-hitl/spec.md`
 
 ## Summary

@@ -1,6 +1,6 @@
 # Implementation Plan: Replace Mocks, Stubs & Hardcodes
 
-**Branch**: `002-replace-mocks-production` | **Date**: 2026-07-27 | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/002-replace-mocks-production/spec.md)
+**Branch**: `002-replace-mocks-production` | **Date**: 2026-07-27 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/002-replace-mocks-production/spec.md`
 

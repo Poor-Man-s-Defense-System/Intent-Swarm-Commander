@@ -34,7 +34,10 @@ async def create_threat_zone(
 ):
     """Register a persistent dynamic ThreatZone node in Memgraph."""
     graph_client = getattr(request.app.state, "memgraph_client", None)
-    facade = await ThreatFacade.create(session=session, user=user, graph_client=graph_client)
+    pmdl_client = getattr(request.app.state, "pmdl_client", None)
+    facade = await ThreatFacade.create(
+        session=session, user=user, graph_client=graph_client, pmdl_client=pmdl_client
+    )
     try:
         threat = await facade.create_threat(body=body)
     except PermissionError as exc:
@@ -53,7 +56,10 @@ async def list_threat_zones(
 ):
     """List active or historical ThreatZone nodes directly from Memgraph."""
     graph_client = getattr(request.app.state, "memgraph_client", None)
-    facade = await ThreatFacade.create(session=session, user=user, graph_client=graph_client)
+    pmdl_client = getattr(request.app.state, "pmdl_client", None)
+    facade = await ThreatFacade.create(
+        session=session, user=user, graph_client=graph_client, pmdl_client=pmdl_client
+    )
     try:
         data = await facade.list_threats(
             project_id=project_id,
@@ -75,7 +81,10 @@ async def deactivate_threat_zone(
 ):
     """Manually deactivate a ThreatZone with explicit audit rationale."""
     graph_client = getattr(request.app.state, "memgraph_client", None)
-    facade = await ThreatFacade.create(session=session, user=user, graph_client=graph_client)
+    pmdl_client = getattr(request.app.state, "pmdl_client", None)
+    facade = await ThreatFacade.create(
+        session=session, user=user, graph_client=graph_client, pmdl_client=pmdl_client
+    )
     try:
         res = await facade.deactivate_threat(threat_id=threat_id, body=body)
     except ResourceDoesNotExist as exc:
@@ -97,7 +106,10 @@ async def list_correlated_targets(
 ):
     """List correlated TargetEntity records scoped by tactical theater."""
     graph_client = getattr(request.app.state, "memgraph_client", None)
-    facade = await ThreatFacade.create(session=session, user=user, graph_client=graph_client)
+    pmdl_client = getattr(request.app.state, "pmdl_client", None)
+    facade = await ThreatFacade.create(
+        session=session, user=user, graph_client=graph_client, pmdl_client=pmdl_client
+    )
     try:
         data = await facade.list_targets(
             project_id=project_id,
@@ -120,7 +132,10 @@ async def get_target_lineage(
 ):
     """Retrieve chronological multi-drone detection lineage and snapshot proxy URLs."""
     graph_client = getattr(request.app.state, "memgraph_client", None)
-    facade = await ThreatFacade.create(session=session, user=user, graph_client=graph_client)
+    pmdl_client = getattr(request.app.state, "pmdl_client", None)
+    facade = await ThreatFacade.create(
+        session=session, user=user, graph_client=graph_client, pmdl_client=pmdl_client
+    )
     try:
         data = await facade.get_target_lineage(project_id=project_id, target_id=target_id)
     except ResourceDoesNotExist as exc:
@@ -141,7 +156,10 @@ async def review_correlated_target(
 ):
     """Confirm or split a correlated TargetEntity in Memgraph."""
     graph_client = getattr(request.app.state, "memgraph_client", None)
-    facade = await ThreatFacade.create(session=session, user=user, graph_client=graph_client)
+    pmdl_client = getattr(request.app.state, "pmdl_client", None)
+    facade = await ThreatFacade.create(
+        session=session, user=user, graph_client=graph_client, pmdl_client=pmdl_client
+    )
     try:
         data = await facade.review_target(target_id=target_id, body=body)
     except ResourceDoesNotExist as exc:

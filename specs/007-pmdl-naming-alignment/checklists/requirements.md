@@ -2,7 +2,7 @@
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning  
 **Created**: 2026-11-15  
-**Feature**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/007-pmdl-naming-alignment/spec.md)
+**Feature**: [spec.md](../spec.md)
 
 ## Content Quality
 

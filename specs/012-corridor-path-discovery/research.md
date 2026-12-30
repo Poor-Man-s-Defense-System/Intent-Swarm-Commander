@@ -1,6 +1,6 @@
 # Phase 0 Research: Gradual Corridor Path Discovery and Adaptive Survey
 
-**Feature**: `012-corridor-path-discovery` | **Date**: `2026-11-19` | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/012-corridor-path-discovery/spec.md)
+**Feature**: `012-corridor-path-discovery` | **Date**: `2026-11-19` | **Spec**: [spec.md](spec.md)
 
 ## Decision 1: Sub-500 ms Edge 3D Corridor Visual Analysis (`src/edge/vision/corridor_analyzer.py`)
 

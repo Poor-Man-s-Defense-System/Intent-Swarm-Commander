@@ -1,6 +1,6 @@
 # Implementation Plan: Edge-Autonomous Obstacle Detection and Avoidance
 
-**Branch**: `011-edge-obstacle-avoidance` | **Date**: 2026-11-17 | **Spec**: [spec.md](file:///home/remi/Projects/Intent-Swarm-Commander/specs/011-edge-obstacle-avoidance/spec.md)
+**Branch**: `011-edge-obstacle-avoidance` | **Date**: 2026-11-17 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `/specs/011-edge-obstacle-avoidance/spec.md`
 

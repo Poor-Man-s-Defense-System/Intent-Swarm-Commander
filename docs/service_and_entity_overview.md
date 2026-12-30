@@ -34,13 +34,13 @@ graph TD
 
 ### 1.1 Security & Auth Gateway Service
 
-* **Location**: [`src/uservice/security/`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/security/)
+* **Location**: [`src/uservice/security/`](../src/uservice/security)
 * **Key Components**:
-  * [`routes.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/security/routes.py): Authenticates commanders and issues JIT tokens.
-  * [`jit.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/security/jit.py): Dynamic, time-bounded Just-In-Time token issuance.
-  * [`middleware.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/security/middleware.py): Intercepts all requests; fails closed if Authorization header is invalid or lacks required scopes.
-  * [`proxy.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/security/proxy.py): Transparent HTTP reverse proxy for edge telemetry.
-  * [`jwt.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/security/jwt.py): HS256 / RS256 token verification, claims validation, and expiration enforcement.
+  * [`routes.py`](../src/uservice/security/routes.py): Authenticates commanders and issues JIT tokens.
+  * [`jit.py`](../src/uservice/security/jit.py): Dynamic, time-bounded Just-In-Time token issuance.
+  * [`middleware.py`](../src/uservice/security/middleware.py): Intercepts all requests; fails closed if Authorization header is invalid or lacks required scopes.
+  * [`proxy.py`](../src/uservice/security/proxy.py): Transparent HTTP reverse proxy for edge telemetry.
+  * [`jwt.py`](../src/uservice/security/jwt.py): HS256 / RS256 token verification, claims validation, and expiration enforcement.
 * **API Endpoints**:
   * `POST /api/v1/auth/login`: Authenticate commander passphrase; return ephemeral Bearer token with granted scopes.
 
@@ -48,13 +48,13 @@ graph TD
 
 ### 1.2 SMEAC Order Service
 
-* **Location**: [`src/uservice/smeac/`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/)
+* **Location**: [`src/uservice/smeac/`](../src/uservice/smeac)
 * **Key Components**:
-  * [`routes.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/api/routes.py): RESTful API exposing order creation and status queries.
-  * [`facade/smeac.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/facade/smeac.py): Domain coordinator managing transactional order persistence and Temporal workflow dispatch.
-  * [`operations/smeac_agents.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/operations/smeac_agents.py): Pydantic-AI agent analyzing SMEAC text and decomposing it into `SwarmCommandDTO` objects.
-  * [`operations/process.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/operations/process.py): Temporal workflow orchestrating parsing, safety checks, and signals.
-  * [`operations/safety_activity.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/smeac/operations/safety_activity.py): Guardian Critic Temporal activity invoking constraint solvers.
+  * [`routes.py`](../src/uservice/smeac/api/routes.py): RESTful API exposing order creation and status queries.
+  * [`facade/smeac.py`](../src/uservice/smeac/facade/smeac.py): Domain coordinator managing transactional order persistence and Temporal workflow dispatch.
+  * [`operations/smeac_agents.py`](../src/uservice/smeac/operations/smeac_agents.py): Pydantic-AI agent analyzing SMEAC text and decomposing it into `SwarmCommandDTO` objects.
+  * [`operations/process.py`](../src/uservice/smeac/operations/process.py): Temporal workflow orchestrating parsing, safety checks, and signals.
+  * [`operations/safety_activity.py`](../src/uservice/smeac/operations/safety_activity.py): Guardian Critic Temporal activity invoking constraint solvers.
 * **API Endpoints**:
   * `POST /api/v1/smeac`: Submit a new structured SMEAC order (`smeac:create` scope).
   * `GET /api/v1/smeac`: List submitted orders (`smeac:read` scope).
@@ -64,10 +64,10 @@ graph TD
 
 ### 1.3 HITL (Human-in-the-Loop) Service
 
-* **Location**: [`src/uservice/hitl/`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/hitl/)
+* **Location**: [`src/uservice/hitl/`](../src/uservice/hitl)
 * **Key Components**:
-  * [`routes.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/hitl/api/routes.py): Endpoints for pending decision queries and decision submissions.
-  * [`facade/hitl.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/hitl/facade/hitl.py): Validates commander signoffs, updates decision records, and signals active Temporal workflows.
+  * [`routes.py`](../src/uservice/hitl/api/routes.py): Endpoints for pending decision queries and decision submissions.
+  * [`facade/hitl.py`](../src/uservice/hitl/facade/hitl.py): Validates commander signoffs, updates decision records, and signals active Temporal workflows.
 * **API Endpoints**:
   * `GET /api/v1/hitl/pending`: Poll active decisions awaiting commander signoff (`hitl:read` scope).
   * `POST /api/v1/hitl/decide`: Submit human approval or rejection with rationale (`hitl:decide` scope).
@@ -77,11 +77,11 @@ graph TD
 
 ### 1.4 Swarm Fleet & Instance Service
 
-* **Location**: [`src/uservice/swarm/`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/swarm/)
+* **Location**: [`src/uservice/swarm/`](../src/uservice/swarm)
 * **Key Components**:
-  * [`routes.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/swarm/api/routes.py): Swarm pool lifecycle and command dispatch.
-  * [`facade/swarm.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/swarm/facade/swarm.py): Manages swarm registration and forwards commands to edge nodes.
-  * [`operations/swarm_agents.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/swarm/operations/swarm_agents.py): Deterministic constraint checking for altitude, duration, density, and geofences.
+  * [`routes.py`](../src/uservice/swarm/api/routes.py): Swarm pool lifecycle and command dispatch.
+  * [`facade/swarm.py`](../src/uservice/swarm/facade/swarm.py): Manages swarm registration and forwards commands to edge nodes.
+  * [`operations/swarm_agents.py`](../src/uservice/swarm/operations/swarm_agents.py): Deterministic constraint checking for altitude, duration, density, and geofences.
 * **API Endpoints**:
   * `POST /api/v1/swarm`: Register a new swarm instance pool.
   * `GET /api/v1/swarm`: List active swarm pools and capacities.
@@ -93,33 +93,33 @@ graph TD
 
 ### 1.5 Operation & Audit Service
 
-* **Location**: [`src/uservice/operation/`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/operation/)
+* **Location**: [`src/uservice/operation/`](../src/uservice/operation)
 * **Key Components**:
-  * [`facade.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/operation/facade.py): Coordinates asynchronous Temporal workflow lifecycles and creates tracking records.
-  * [`audit.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/operation/audit.py): Logs security events, command approvals, and state modifications.
-  * [`models.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/uservice/operation/models.py): Database entity mapping Temporal workflow execution IDs to business entities.
+  * [`facade.py`](../src/uservice/operation/facade.py): Coordinates asynchronous Temporal workflow lifecycles and creates tracking records.
+  * [`audit.py`](../src/uservice/operation/audit.py): Logs security events, command approvals, and state modifications.
+  * [`models.py`](../src/uservice/operation/models.py): Database entity mapping Temporal workflow execution IDs to business entities.
 
 ---
 
 ### 1.6 Tactical Dashboard & UI Service
 
-* **Location**: [`src/dashboard/`](file:///home/remi/Projects/Intent-Swarm-Commander/src/dashboard/)
+* **Location**: [`src/dashboard/`](../src/dashboard)
 * **Key Components**:
-  * [`index.html`](file:///home/remi/Projects/Intent-Swarm-Commander/src/dashboard/index.html): Dark-theme tactical command cockpit.
-  * [`js/map.js`](file:///home/remi/Projects/Intent-Swarm-Commander/src/dashboard/js/map.js): Leaflet.js map layer displaying drones, waypoints, geofences, and target vectors.
-  * [`js/hitl.js`](file:///home/remi/Projects/Intent-Swarm-Commander/src/dashboard/js/hitl.js): Modal overlay with live timeout countdown for high-impact signoffs.
-  * [`js/auth_indicator.js`](file:///home/remi/Projects/Intent-Swarm-Commander/src/dashboard/js/auth_indicator.js): Real-time badge display showing remaining JIT token lifetime and active scopes.
+  * [`index.html`](../src/dashboard/index.html): Dark-theme tactical command cockpit.
+  * [`js/map.js`](../src/dashboard/js/map.js): Leaflet.js map layer displaying drones, waypoints, geofences, and target vectors.
+  * [`js/hitl.js`](../src/dashboard/js/hitl.js): Modal overlay with live timeout countdown for high-impact signoffs.
+  * [`js/auth_indicator.js`](../src/dashboard/js/auth_indicator.js): Real-time badge display showing remaining JIT token lifetime and active scopes.
 
 ---
 
 ### 1.7 Tactical Edge Drone Daemon
 
-* **Location**: [`src/edge/`](file:///home/remi/Projects/Intent-Swarm-Commander/src/edge/)
+* **Location**: [`src/edge/`](../src/edge)
 * **Key Components**:
-  * [`api/server.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/edge/api/server.py): Fast HTTP server (`:8090`) running on the drone companion computer.
-  * [`navigation/flight_controller.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/edge/navigation/flight_controller.py): MAVSDK client controlling arming, takeoff, waypoint navigation, and RTL via PX4.
-  * [`vision/camera.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/edge/vision/camera.py): Thread-safe video capture supporting CSI cameras (RPi Camera v3), USB webcams, or synthetic frames.
-  * [`vision/inference.py`](file:///home/remi/Projects/Intent-Swarm-Commander/src/edge/vision/inference.py): Real-time YOLO-E computer vision model for target identification.
+  * [`api/server.py`](../src/edge/api/server.py): Fast HTTP server (`:8090`) running on the drone companion computer.
+  * [`navigation/flight_controller.py`](../src/edge/navigation/flight_controller.py): MAVSDK client controlling arming, takeoff, waypoint navigation, and RTL via PX4.
+  * [`vision/camera.py`](../src/edge/vision/camera.py): Thread-safe video capture supporting CSI cameras (RPi Camera v3), USB webcams, or synthetic frames.
+  * [`vision/inference.py`](../src/edge/vision/inference.py): Real-time YOLO-E computer vision model for target identification.
 * **Edge API Endpoints**:
   * `POST /target`: Assign an object class for optical identification (e.g. `vehicle`, `person`).
   * `GET /target`: Query active target assignment and detection count.
