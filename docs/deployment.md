@@ -284,3 +284,29 @@ docker logs -f autonomous_drone_env
 | `14550`| UDP | `0.0.0.0` | PX4 Ground Control Station | QGroundControl / Mission Planner broadcast |
 | `8883` | TCP / TLS | `0.0.0.0` | Mosquitto MQTT *(PMDL Integration)* | Mutual TLS (mTLS) for high-rate telemetry bus |
 
+
+
+---
+
+## 7. PMDL v0.3 Co-Located Control-Plane & Resource Budget Governance
+
+The root [`docker-compose.yml`](../docker-compose.yml) runs all Command Post and PMDL services on the shared `c2-shared-net` Docker bridge network with non-conflicting host ports and explicit container memory bounds (`SC-006`):
+
+| Service | Container Name | Host Port(s) | Memory Bound | Role |
+| :--- | :--- | :--- | :--- | :--- |
+| **PMDL Control-Plane API** | `pmdl_api` | `8001 -> 8000` | `1536m` | PMDL v0.3.0 FastAPI gateway (`/health` check; TTL retention, auto-cleanup, resource-bounded pipelines) |
+| **PMDL PostgreSQL** | `pmdl_postgres` | `5433 -> 5432` | `512m` | Isolated PMDL metadata, retention policy, cleanup audit, and pipeline run store |
+| **PMDL Redis** | `pmdl_redis` | `6379 -> 6379` | `256m` | Ephemeral SQL/AI semantic query cache with source-aware TTL invalidation |
+| **Mosquitto MQTT Broker** | `pmdl_mosquitto` | `1883` | Low (< 64m) | High-throughput push telemetry bus for edge drones |
+| **MinIO S3 Lakehouse** | `pmdl_minio` | `9000`, `9001` | Bounded | Partitioned Parquet telemetry archive & target evidence snapshots |
+| **Memgraph Graph DB** | `pmdl_memgraph` | `7687`, `3000` | Bounded | Dynamic battlefield threat zones, target lineage, and reference-counted entity pruning |
+
+### Key Environment Variables (`.env.example`)
+- `PMDL_API_URL` (default `http://pmdl_api:8000` in Compose, `http://localhost:8001` on host) & `PMDL_API_TOKEN`
+- `ISC_TELEMETRY_DEFAULT_TTL` (default `30d` rolling event-timestamp TTL on `swarm_telemetry`)
+- `DOCKER_RUNNER_DEFAULT_CPU` (`2.0`), `DOCKER_RUNNER_DEFAULT_MEMORY` (`2g`)
+- `DOCKER_RUNNER_MAX_CPU` (`4.0`), `DOCKER_RUNNER_MAX_MEMORY` (`4g`)
+- `DOCKER_RUNNER_RESOURCE_OVERFLOW_POLICY` (`reject` default, or `clamp`)
+
+### Docker Image Lifecycle & Disk Hygiene (Constitution Principle VIII)
+Whenever any container image (`isc_backend`, `pmdl_api`, `autonomous_drone_env`, etc.) is rebuilt, immediately remove the superseded/dangling image version once the build succeeds (`docker image prune -f` or `docker rmi <old_image_id>`) so the tactical host never exhausts disk space.

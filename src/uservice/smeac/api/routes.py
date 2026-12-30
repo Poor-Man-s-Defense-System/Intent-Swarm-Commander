@@ -94,10 +94,13 @@ async def draft_smeac_with_copilot(
     """Read-only copilot drafting a SMEAC proposal grounded in AAR & Memgraph context."""
     graph_client = getattr(request.app.state, "memgraph_client", None)
     minio_store = getattr(request.app.state, "minio_store", None)
+    pmdl_client = getattr(request.app.state, "pmdl_client", None)
     facade = await SmeacFacade.create(session=session, user=user, graph_client=graph_client)
 
     try:
-        draft, meta = await facade.generate_smeac_draft(body=body, minio_store=minio_store)
+        draft, meta = await facade.generate_smeac_draft(
+            body=body, minio_store=minio_store, pmdl_client=pmdl_client
+        )
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
 

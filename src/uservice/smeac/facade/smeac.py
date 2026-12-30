@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.uservice.analytics.facade.analytics import AnalyticsFacade
+from src.uservice.retention.facade.retention import RetentionFacade
 from src.uservice.analytics.operations.event_compactor import enqueue_outbox_event
 from src.uservice.base.agent import AgentContext
 from src.uservice.base.errors import ResourceDoesNotExist, ValidationError
@@ -554,6 +555,7 @@ class SmeacFacade(DomainFacade):
         self,
         body: SmeacDraftRequest,
         minio_store: Any = None,
+        pmdl_client: Any = None,
     ) -> tuple[SmeacDraftData, dict[str, Any]]:
         """Read-only RAG drafting for commander review (never persists or starts Temporal)."""
         self.require_scope("smeac:create")
@@ -562,6 +564,20 @@ class SmeacFacade(DomainFacade):
         threats_data = None
         targets_data = None
         aar_summary = None
+        ttl_enforced = False
+        dataset_hidden = False
+        ttl_cutoff_ts = None
+
+        if pmdl_client is not None:
+            retention_facade = RetentionFacade(
+                session=self.session,
+                user=self.user,
+                pmdl_client=pmdl_client,
+            )
+            dataset_hidden, ttl_cutoff_ts, _state = await retention_facade.resolve_read_cutoff(
+                body.project_id
+            )
+            ttl_enforced = True
 
         if body.include_threat_context:
             t_facade = ThreatFacade(
@@ -570,16 +586,21 @@ class SmeacFacade(DomainFacade):
                 graph_client=self.graph_client,
             )
             threats_data = await t_facade.list_threats(project_id=body.project_id)
-            targets_data = await t_facade.list_targets(project_id=body.project_id)
+            if not dataset_hidden:
+                targets_data = await t_facade.list_targets(project_id=body.project_id)
 
-        if body.include_aar_context:
+        if body.include_aar_context and not dataset_hidden:
             a_facade = AnalyticsFacade(
                 session=self.session,
                 user=self.user,
                 minio_store=minio_store,
                 graph_client=self.graph_client,
             )
-            aar_summary = await a_facade.run_aar(project_id=body.project_id, query_type="summary")
+            aar_summary = await a_facade.run_aar(
+                project_id=body.project_id,
+                query_type="summary",
+                from_ts=ttl_cutoff_ts,
+            )
 
         copilot = SmeacCopilot()
         return await copilot.generate_draft(
@@ -587,4 +608,7 @@ class SmeacFacade(DomainFacade):
             threats_data=threats_data,
             targets_data=targets_data,
             aar_summary=aar_summary,
+            ttl_enforced=ttl_enforced,
+            ttl_cutoff_ts=ttl_cutoff_ts,
+            dataset_hidden=dataset_hidden,
         )

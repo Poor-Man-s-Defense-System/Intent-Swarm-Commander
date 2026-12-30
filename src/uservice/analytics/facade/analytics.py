@@ -32,7 +32,9 @@ from src.uservice.analytics.operations.minio_store import (
     validate_object_key,
 )
 from src.uservice.base.facade.base import DomainFacade
+from src.uservice.base.pmdl_client import PmdlControlPlaneClient
 from src.uservice.corridor.facade.corridor import CorridorFacade
+from src.uservice.retention.facade.retention import RetentionFacade
 from src.uservice.threat.facade.threat import ThreatFacade, get_default_graph_client
 
 
@@ -57,11 +59,14 @@ class AnalyticsFacade(DomainFacade):
         minio_store: MinioStore | None = None,
         graph_client: Any = None,
         event_compactor: UnifiedEventCompactor | None = None,
+        pmdl_client: PmdlControlPlaneClient | None = None,
     ) -> None:
         super().__init__(session=session, user=user)  # type: ignore[arg-type]
         self.minio_store = minio_store or MinioStore()
         self.graph_client = graph_client or get_default_graph_client()
         self.event_compactor = event_compactor
+        self.pmdl_client = pmdl_client
+        self.last_ttl_meta: dict[str, Any] = {"ttl_enforced": False, "ttl_cutoff_ts": None}
         self.runner = DuckdbAarRunner(minio_store=self.minio_store)
 
     @classmethod
@@ -72,6 +77,7 @@ class AnalyticsFacade(DomainFacade):
         minio_store: MinioStore | None = None,
         graph_client: Any = None,
         event_compactor: UnifiedEventCompactor | None = None,
+        pmdl_client: PmdlControlPlaneClient | None = None,
     ) -> "AnalyticsFacade":
         return cls(
             session=session,
@@ -79,6 +85,7 @@ class AnalyticsFacade(DomainFacade):
             minio_store=minio_store,
             graph_client=graph_client,
             event_compactor=event_compactor,
+            pmdl_client=pmdl_client,
         )
 
     async def get_detection_snapshot(
@@ -187,12 +194,39 @@ class AnalyticsFacade(DomainFacade):
         """Execute an analytical AAR query scoped strictly by project_id."""
         self.require_scope("analytics:read")
         self.assert_project_access(project_id)
+
+        effective_from_ts = from_ts
+        self.last_ttl_meta = {"ttl_enforced": False, "ttl_cutoff_ts": None}
+        if self.pmdl_client is not None:
+            retention_facade = RetentionFacade(
+                session=self.session,
+                user=self.user,
+                pmdl_client=self.pmdl_client,
+            )
+            is_hidden, ttl_cutoff_ts, _state = await retention_facade.resolve_read_cutoff(project_id)
+            self.last_ttl_meta = {
+                "ttl_enforced": True,
+                "ttl_cutoff_ts": ttl_cutoff_ts.isoformat() if ttl_cutoff_ts else None,
+            }
+            if is_hidden:
+                return AarQueryResponse(
+                    project_id=project_id,
+                    query_type=query_type,
+                    execution_ms=0.0,
+                    row_count=0,
+                    rows=[],
+                    engine="duckdb",
+                )
+            if ttl_cutoff_ts is not None:
+                if effective_from_ts is None or effective_from_ts < ttl_cutoff_ts:
+                    effective_from_ts = ttl_cutoff_ts
+
         res = await self.runner.execute_aar(
             project_id=project_id,
             query_type=query_type,
             swarm_id=swarm_id,
             drone_id=drone_id,
-            from_ts=from_ts,
+            from_ts=effective_from_ts,
             to_ts=to_ts,
             limit=limit,
             bucket_seconds=bucket_seconds,
